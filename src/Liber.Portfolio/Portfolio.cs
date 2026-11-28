@@ -17,6 +17,7 @@ namespace Liber;
 public class Portfolio : ICloneable
 {
     private readonly Dictionary<Guid, Security> _securities;
+    private readonly Dictionary<Guid, Trade> _trades;
     private readonly SortedDictionary<string, Security> _securitiesBySymbol =
         new SortedDictionary<string, Security>(StringComparer.InvariantCultureIgnoreCase);
 
@@ -28,21 +29,30 @@ public class Portfolio : ICloneable
     public Portfolio()
     {
         _securities = new Dictionary<Guid, Security>();
+        _trades = new Dictionary<Guid, Trade>();
     }
 
     [JsonConstructor]
-    public Portfolio(IReadOnlyCollection<Security>? securities)
+    public Portfolio(
+        IReadOnlyCollection<Security>? securities,
+        IReadOnlyCollection<Trade>? trades)
     {
         securities ??= Array.Empty<Security>();
+        trades ??= Array.Empty<Trade>();
         _securities = securities.ToDictionary(x => x.Id);
+        _trades = trades.ToDictionary(x => x.Id);
 
         foreach (Security security in securities)
         {
             _securitiesBySymbol[security.Symbol] = security;
 
-            AddTradeReferences(security, security.Trades);
             AddPriceReferences(security, security.Prices);
             AddDividendReferences(security, security.Dividends);
+        }
+
+        foreach (Trade trade in trades)
+        {
+            AddTradeReference(trade, trade.SecurityId);
         }
     }
 
@@ -89,28 +99,40 @@ public class Portfolio : ICloneable
         }
     }
 
-    public event EventHandler? NameChanged;
-    public event EventHandler<GuidEventArgs>? SecuritiesChanged;
-
-    private void AddTradeReferences(Security value, IReadOnlyCollection<Trade> trades)
+    public IReadOnlyCollection<Trade> Trades
     {
-        foreach (Trade trade in trades)
+        get
         {
-            if (trade.Quantity == 0)
-            {
-                continue;
-            }
-
-            trade.security = value;
+            return _trades.Values;
         }
     }
 
-    private void RemoveTradeReferences(Security value)
+    public event EventHandler? NameChanged;
+    public event EventHandler<GuidEventArgs>? SecuritiesChanged;
+    public event EventHandler<GuidEventArgs>? TradeAdded;
+    public event EventHandler<GuidEventArgs>? TradeUpdated;
+    public event EventHandler<GuidEventArgs>? TradeRemoved;
+
+    private void AddTradeReference(Trade value, Guid securityId)
     {
-        foreach (Trade trade in value.trades)
+        if (value.Quantity == 0)
         {
-            trade.security = null;
+            return;
         }
+
+        Security security = _securities[securityId];
+
+        value.security = security;
+        security.trades.Add(value);
+    }
+
+    private void RemoveSecurityReference(Trade value)
+    {
+        Security security = _securities[value.SecurityId];
+
+        security.trades.Remove(value);
+
+        value.security = null;
     }
 
     private void AddPriceReferences(Security value, IReadOnlyCollection<Price> prices)
@@ -182,82 +204,32 @@ public class Portfolio : ICloneable
             throw new InvalidOperationException();
         }
 
-        Guid id = Guid.NewGuid();
-
-        value.Id = id;
-
-        AddTradeReferences(value, value.Trades);
-        AddPriceReferences(value, value.Prices);
-        AddDividendReferences(value, value.Dividends);
-        _securities.Add(value.Id, value);
-
-        _securitiesBySymbol[value.Symbol] = value;
-
-        SecuritiesChanged?.Invoke(sender: this, new GuidEventArgs(value.Id));
-    }
-
-    public void UpdateSecurity(
-        Security value,
-        string symbol,
-        IReadOnlyCollection<Trade> trades,
-        IReadOnlyCollection<Price> prices,
-        IReadOnlyCollection<Dividend> dividends)
-    {
-        if (!_securities.TryGetValue(value.Id, out Security? other))
+        if (_securitiesBySymbol.ContainsKey(value.Symbol))
         {
             throw new InvalidOperationException();
         }
 
-        RemoveTradeReferences(value);
-        AddTradeReferences(value, trades);
-        RemovePriceReferences(value);
-        AddPriceReferences(value, prices);
-        RemoveDividendReferences(value);
-        AddDividendReferences(value, dividends);
+        Guid id = Guid.NewGuid();
 
-        if (trades != value.trades)
+        value.Id = id;
+
+        AddPriceReferences(value, value.Prices);
+        AddDividendReferences(value, value.Dividends);
+        _securities.Add(value.Id, value);
+        _securitiesBySymbol.Add(value.Symbol, value);
+        SecuritiesChanged?.Invoke(sender: this, new GuidEventArgs(value.Id));
+    }
+
+    public void UpdateSecurity(Guid id, string symbol)
+    {
+        if (!_securities.TryGetValue(id, out Security? value))
         {
-            value.trades.Clear();
-
-            foreach (Trade trade in trades)
-            {
-                if (trade.Quantity == 0)
-                {
-                    continue;
-                }
-
-                value.trades.Add(trade);
-            }
+            throw new InvalidOperationException();
         }
 
-        if (prices != value.prices)
+        if (symbol != value.Symbol && _securitiesBySymbol.ContainsKey(symbol))
         {
-            value.prices.Clear();
-
-            foreach (Price price in prices)
-            {
-                if (price.Close == 0)
-                {
-                    continue;
-                }
-
-                value.prices.Add(price);
-            }
-        }
-
-        if (dividends != value.dividends)
-        {
-            value.dividends.Clear();
-
-            foreach (Dividend dividend in dividends)
-            {
-                if (dividend.Value == 0)
-                {
-                    continue;
-                }
-
-                value.dividends.Add(dividend);
-            }
+            throw new InvalidOperationException();
         }
 
         _securitiesBySymbol.Remove(value.Symbol);
@@ -268,6 +240,78 @@ public class Portfolio : ICloneable
         SecuritiesChanged?.Invoke(sender: this, new GuidEventArgs(value.Id));
     }
 
+    public void RemoveSecurity(Guid id)
+    {
+        if (!_securities.TryGetValue(id, out Security? value))
+        {
+            throw new InvalidOperationException();
+        }
+
+        foreach (Trade trade in value.trades)
+        {
+            trade.security = null;
+        }
+
+        RemovePriceReferences(value);
+        RemoveDividendReferences(value);
+        _securities.Remove(id);
+        _securitiesBySymbol.Remove(value.Symbol);
+        SecuritiesChanged?.Invoke(sender: this, new GuidEventArgs(id));
+    }
+
+    public void AddTrade(Trade value)
+    {
+        if (value.Id != Guid.Empty)
+        {
+            throw new InvalidOperationException();
+        }
+
+        Guid id = Guid.NewGuid();
+
+        value.Id = id;
+
+        AddTradeReference(value, value.SecurityId);
+        _trades.Add(id, value);
+        TradeAdded?.Invoke(sender: this, new GuidEventArgs(value.Id));
+    }
+
+    public void UpdateTrade(
+        Guid id,
+        Guid securityId,
+        DateTime posted,
+        TradeType type,
+        decimal quantity)
+    {
+        if (!_trades.TryGetValue(id, out Trade? value))
+        {
+            throw new InvalidOperationException();
+        }
+
+        if (securityId != value.SecurityId)
+        {
+            RemoveSecurityReference(value);
+            AddTradeReference(value, securityId);
+        }
+
+        value.Posted = posted;
+        value.Type = type;
+        value.Quantity = quantity;
+
+        TradeUpdated?.Invoke(sender: this, new GuidEventArgs(id));
+    }
+
+    public void RemoveTrade(Guid id)
+    {
+        if (!_trades.TryGetValue(id, out Trade? value))
+        {
+            throw new InvalidOperationException();
+        }
+
+        RemoveSecurityReference(value);
+        _trades.Remove(id);
+        TradeRemoved?.Invoke(sender: this, new GuidEventArgs(id));
+    }
+
     public override string ToString()
     {
         return DisplayName;
@@ -275,9 +319,9 @@ public class Portfolio : ICloneable
 
     public Portfolio Clone()
     {
-        return new Portfolio(_securities
-            .Select(x => x.Value.Clone())
-            .ToList())
+        return new Portfolio(
+            _securities.Select(x => x.Value.Clone()).ToList(),
+            _trades.Select(x => x.Value.Clone()).ToList())
         {
             Name = Name,
             Password = Password,

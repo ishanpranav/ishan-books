@@ -17,21 +17,20 @@ public class Security :
     IComparable,
     IEquatable<Security>
 {
-    internal readonly SortedSet<Trade> trades;
+    internal readonly SortedSet<Trade> trades = new SortedSet<Trade>();
     internal readonly SortedSet<Price> prices;
     internal readonly SortedSet<Dividend> dividends;
 
     public Security()
     {
-        trades = new SortedSet<Trade>();
+        Symbol = string.Empty;
         prices = new SortedSet<Price>();
         dividends = new SortedSet<Dividend>();
     }
 
-    public Security(string symbol, IReadOnlyCollection<Trade> trades)
+    public Security(string symbol)
     {
         Symbol = symbol;
-        this.trades = new SortedSet<Trade>(trades);
         prices = new SortedSet<Price>();
         dividends = new SortedSet<Dividend>();
     }
@@ -40,27 +39,21 @@ public class Security :
     public Security(
         Guid id,
         string symbol,
-        IReadOnlyCollection<Trade> trades,
-        IReadOnlyCollection<Price> prices,
-        IReadOnlyCollection<Dividend> dividends)
+        ICollection<Price> prices,
+        ICollection<Dividend> dividends)
     {
         Id = id;
         Symbol = symbol;
-        this.trades = new SortedSet<Trade>(trades);
         this.prices = new SortedSet<Price>(prices);
         this.dividends = new SortedSet<Dividend>(dividends);
-
-        foreach (Trade trade in trades)
-        {
-            trade.security = this;
-        }
     }
 
     public Guid Id { get; internal set; }
-    public string Symbol { get; internal set; } = string.Empty;
+    public string Symbol { get; internal set; } 
     public string? Name { get; set; }
     public Color Color { get; set; }
 
+    [JsonIgnore]
     public IReadOnlyCollection<Trade> Trades
     {
         get
@@ -191,37 +184,27 @@ public class Security :
 
     public Security Clone()
     {
-        int tradeLength = prices.Count;
-        Trade[] clonedTrades = new Trade[tradeLength];
-        int i = 0;
-
-        foreach (Trade trade in trades)
-        {
-            clonedTrades[i] = trade.Clone();
-            i++;
-        }
-
         int priceLength = prices.Count;
         Price[] clonedPrices = new Price[priceLength];
-        int j = 0;
+        int i = 0;
 
         foreach (Price price in prices)
         {
-            clonedPrices[j] = price.Clone();
-            j++;
+            clonedPrices[i] = price.Clone();
+            i++;
         }
 
         int dividendLength = dividends.Count;
         Dividend[] clonedDividend = new Dividend[dividendLength];
-        int k = 0;
+        int j = 0;
 
         foreach (Dividend dividend in dividends)
         {
-            clonedDividend[k] = dividend.Clone();
-            k++;
+            clonedDividend[j] = dividend.Clone();
+            j++;
         }
 
-        return new Security(Guid.Empty, Symbol, clonedTrades, clonedPrices, clonedDividend)
+        return new Security(Guid.Empty, Symbol, clonedPrices, clonedDividend)
         {
             Color = Color,
             Name = Name

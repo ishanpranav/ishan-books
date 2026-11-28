@@ -75,7 +75,6 @@ partial class BinderForm
         toolStripButton7 = new System.Windows.Forms.ToolStripButton();
         _openFileDialog = new System.Windows.Forms.OpenFileDialog();
         _saveFileDialog = new System.Windows.Forms.SaveFileDialog();
-        _recentPathManager = new Liber.Forms.RecentPaths.RecentPathManager(components);
         _customReportContextMenu.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)splitContainer1).BeginInit();
         splitContainer1.Panel1.SuspendLayout();
@@ -550,5 +549,4 @@ partial class BinderForm
     private System.Windows.Forms.ToolStripSeparator toolStripSeparator9;
     private System.Windows.Forms.ToolStripMenuItem printToolStripMenuItem;
     private System.Windows.Forms.ToolStripButton saveAsToolStripButton;
-    private RecentPaths.RecentPathManager _recentPathManager;
 }

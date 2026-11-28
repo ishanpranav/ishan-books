@@ -5,7 +5,6 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.Drawing;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Liber.AlphaVantage;
@@ -17,6 +16,9 @@ namespace Liber.Forms.Securities;
 
 internal partial class SecuritiesForm : Form
 {
+    private const int FilterOffset = 1;
+    private const int DbFilterIndex = 1;
+    private const int JsonFilterIndex = 2;
     private const int AssumedSize = 100;
 
     private readonly Portfolio _portfolio;
@@ -41,7 +43,6 @@ internal partial class SecuritiesForm : Form
         closeColumn.DefaultCellStyle.Format = DecimalExtensions.Format;
         adjustedCloseColumn.DefaultCellStyle.Format = DecimalExtensions.Format;
         valueColumn.DefaultCellStyle.Format = DecimalExtensions.Format;
-
         _portfolio = portfolio;
         _client = client;
 
@@ -117,113 +118,117 @@ internal partial class SecuritiesForm : Form
 
     private void CommitChanges()
     {
-        StringComparer stringComparer = StringComparer.InvariantCultureIgnoreCase;
-        Dictionary<string, List<Trade>> trades = new Dictionary<string, List<Trade>>(stringComparer);
+        //StringComparer stringComparer = StringComparer.InvariantCultureIgnoreCase;
 
-        foreach (DataGridViewRow row in tradeDataGridView.Rows)
-        {
-            if (row.IsNewRow)
-            {
-                continue;
-            }
+        //foreach (DataGridViewRow row in securityDataGridView.Rows)
+        //{
+        //    if (row.IsNewRow)
+        //    {
+        //        continue;
+        //    }
 
-            string symbol = (string)row.Cells[tradeSymbolColumn.Index].Value!;
+        //    string symbol = (string)row.Cells[securitySymbolColumn.Index].Value!;
 
-            if (!trades.TryGetValue(symbol, out List<Trade>? values))
-            {
-                values = new List<Trade>();
-                trades[symbol] = values;
-            }
+        //    if (!trades.TryGetValue(symbol, out List<Trade>? securityTrades))
+        //    {
+        //        securityTrades = new List<Trade>();
+        //    }
 
-            values.Add(new Trade(
-                (DateTime)row.Cells[postedColumn.Index].Value!,
-                (TradeType)row.Cells[typeColumn.Index].Value!,
-                (decimal)row.Cells[costColumn.Index].Value!,
-                (decimal)row.Cells[quantityColumn.Index].Value!,
-                (decimal)row.Cells[commissionColumn.Index].Value!));
-        }
+        //    _portfolio.AddSecurity(new Security(Guid.Empty, symbol, securityTrades, securityPrices, securityDividends)
+        //    {
+        //        Name = (string)row.Cells[nameColumn.Index].Value!,
+        //        Color = (Color)row.Cells[colorColumn.Index].Value!
+        //    });
+        //}
 
-        Dictionary<string, List<Price>> prices = new Dictionary<string, List<Price>>(stringComparer);
+        //foreach (DataGridViewRow row in tradeDataGridView.Rows)
+        //{
+        //    if (row.IsNewRow)
+        //    {
+        //        continue;
+        //    }
 
-        foreach (DataGridViewRow row in priceDataGridView.Rows)
-        {
-            if (row.IsNewRow)
-            {
-                continue;
-            }
+        //    string symbol = (string)row.Cells[tradeSymbolColumn.Index].Value!;
 
-            string symbol = (string)row.Cells[priceSymbolColumn.Index].Value!;
+        //    if (!_portfolio.TryGetSecurity(symbol, out Security? security))
+        //    {
 
-            if (!prices.TryGetValue(symbol, out List<Price>? values))
-            {
-                values = new List<Price>();
-                prices[symbol] = values;
-            }
+        //        if (!prices.TryGetValue(symbol, out List<Price>? securityPrices))
+        //        {
+        //            securityPrices = new List<Price>();
+        //        }
 
-            values.Add(new Price((DateTime)row.Cells[priceTimestampColumn.Index].Value!)
-            {
-                Close = (decimal)row.Cells[closeColumn.Index].Value!,
-                AdjustedClose = (decimal)row.Cells[adjustedCloseColumn.Index].Value!
-            });
-        }
+        //        if (!dividends.TryGetValue(symbol, out List<Dividend>? securityDividends))
+        //        {
+        //            securityDividends = new List<Dividend>();
+        //        }
+        //        security = new Security(Guid.Empty, symbol, )
+        //        {
+                    
+        //        };
 
-        Dictionary<string, List<Dividend>> dividends = new Dictionary<string, List<Dividend>>(stringComparer);
+        //        _portfolio.AddSecurity();
+        //    }
 
-        foreach (DataGridViewRow row in dividendDataGridView.Rows)
-        {
-            if (row.IsNewRow)
-            {
-                continue;
-            }
+        //    values.Add(new Trade(
+        //        (DateTime)row.Cells[postedColumn.Index].Value!,
+        //        security.Id,
+        //        (TradeType)row.Cells[typeColumn.Index].Value!,
+        //        (decimal)row.Cells[quantityColumn.Index].Value!)
+        //    {
+        //        Cost = (decimal)row.Cells[costColumn.Index].Value!,
+        //        Commission = (decimal)row.Cells[commissionColumn.Index].Value!
+        //    });
+        //}
 
-            string symbol = (string)row.Cells[dividendSymbolColumn.Index].Value!;
+        //Dictionary<string, List<Price>> prices = new Dictionary<string, List<Price>>(stringComparer);
 
-            if (!dividends.TryGetValue(symbol, out List<Dividend>? values))
-            {
-                values = new List<Dividend>();
-                dividends[symbol] = values;
-            }
+        //foreach (DataGridViewRow row in priceDataGridView.Rows)
+        //{
+        //    if (row.IsNewRow)
+        //    {
+        //        continue;
+        //    }
 
-            values.Add(new Dividend(
-                (DateTime)row.Cells[dividendTimestampColumn.Index].Value!,
-                (DateTime)row.Cells[dividendPaidColumn.Index].Value!)
-            {
-                Value = (decimal)row.Cells[valueColumn.Index].Value!
-            });
-        }
+        //    string symbol = (string)row.Cells[priceSymbolColumn.Index].Value!;
 
-        _portfolio.ClearSecurities();
+        //    if (!prices.TryGetValue(symbol, out List<Price>? values))
+        //    {
+        //        values = new List<Price>();
+        //        prices[symbol] = values;
+        //    }
 
-        foreach (DataGridViewRow row in securityDataGridView.Rows)
-        {
-            if (row.IsNewRow)
-            {
-                continue;
-            }
+        //    values.Add(new Price((DateTime)row.Cells[priceTimestampColumn.Index].Value!)
+        //    {
+        //        Close = (decimal)row.Cells[closeColumn.Index].Value!,
+        //        AdjustedClose = (decimal)row.Cells[adjustedCloseColumn.Index].Value!
+        //    });
+        //}
 
-            string symbol = (string)row.Cells[securitySymbolColumn.Index].Value!;
+        //Dictionary<string, List<Dividend>> dividends = new Dictionary<string, List<Dividend>>(stringComparer);
 
-            if (!trades.TryGetValue(symbol, out List<Trade>? securityTrades))
-            {
-                securityTrades = new List<Trade>();
-            }
+        //foreach (DataGridViewRow row in dividendDataGridView.Rows)
+        //{
+        //    if (row.IsNewRow)
+        //    {
+        //        continue;
+        //    }
 
-            if (!prices.TryGetValue(symbol, out List<Price>? securityPrices))
-            {
-                securityPrices = new List<Price>();
-            }
+        //    string symbol = (string)row.Cells[dividendSymbolColumn.Index].Value!;
 
-            if (!dividends.TryGetValue(symbol, out List<Dividend>? securityDividends))
-            {
-                securityDividends = new List<Dividend>();
-            }
+        //    if (!dividends.TryGetValue(symbol, out List<Dividend>? values))
+        //    {
+        //        values = new List<Dividend>();
+        //        dividends[symbol] = values;
+        //    }
 
-            _portfolio.AddSecurity(new Security(Guid.Empty, symbol, securityTrades, securityPrices, securityDividends)
-            {
-                Name = (string)row.Cells[nameColumn.Index].Value!,
-                Color = (Color)row.Cells[colorColumn.Index].Value!
-            });
-        }
+        //    values.Add(new Dividend(
+        //        (DateTime)row.Cells[dividendTimestampColumn.Index].Value!,
+        //        (DateTime)row.Cells[dividendPaidColumn.Index].Value!)
+        //    {
+        //        Value = (decimal)row.Cells[valueColumn.Index].Value!
+        //    });
+        //}
     }
 
     private void OnCloseButtonClick(object sender, EventArgs e)
@@ -247,7 +252,7 @@ internal partial class SecuritiesForm : Form
         };
 
         form.Show();
-        
+
         try
         {
             await Program.AbortRetryIgnoreAsync(async () =>
@@ -359,5 +364,10 @@ internal partial class SecuritiesForm : Form
             form.Close();
             SetRefreshButtonsEnabled(true);
         }
+    }
+
+    private void newToolStripMenuItem_Click(object sender, EventArgs e)
+    {
+
     }
 }

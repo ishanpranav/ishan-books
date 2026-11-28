@@ -7,6 +7,8 @@ using System.Linq;
 using System.Windows.Forms;
 using Liber.Forms.Accounts;
 using Liber.Forms.Lines;
+using Liber.Forms.Properties;
+using Liber.Forms.RecentPaths;
 using Liber.Forms.Reports.Gdi;
 
 namespace Liber.Forms.Reports;
@@ -70,7 +72,7 @@ internal partial class ReportsForm : Form
 
     private async void OnLoad(object sender, EventArgs e)
     {
-        await _webView.InitializeWebViewAsync(_recentPathManager);
+        await _webView.InitializeWebViewAsync();
 
         if (View != null)
         {

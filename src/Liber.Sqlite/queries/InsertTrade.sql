@@ -3,17 +3,18 @@
 -- Licensed under the MIT License.
 
 INSERT INTO "main"."Trade" (
+    "Id",
     "SecurityId",
     "Posted",
     "Type",
-    "Cost",
     "Quantity",
+    "Cost",
     "Commission"
 ) VALUES (
     @securityId,    
     @posted,
     @type,
-    @cost,
     @quantity,
+    @cost,
     @commission
 );

@@ -7,10 +7,13 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
+using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Liber.Forms.Accounts;
+using Liber.Forms.Properties;
+using Liber.Forms.RecentPaths;
 using Liber.Forms.Saving;
 
 namespace Liber.Forms.Reports;
@@ -23,6 +26,7 @@ internal partial class BinderForm : Form
 
     private readonly ReportEngine _engine;
     private readonly ReportWebView _webView = new ReportWebView();
+    private readonly RecentPathManager _recentPathManager = new RecentPathManager(nameof(Settings.Default.BinderRecentPaths));
 
     private string? _path;
 
@@ -30,13 +34,15 @@ internal partial class BinderForm : Form
     {
         InitializeComponent();
         SystemFeatures.Initialize(this);
+        Design.ApplyStyles(_contextMenu);
+        Design.ApplyStyles(_customReportContextMenu);
         _listView.Initialize(engine);
         _customReportListView.Initialize(engine, views);
 
         _engine = engine;
     }
 
-    public IEnumerable<IReportView> Sections
+    public IEnumerable<IReportView> Views
     {
         get
         {
@@ -49,7 +55,12 @@ internal partial class BinderForm : Form
 
     private async void OnLoad(object sender, EventArgs e)
     {
-        await _webView.InitializeWebViewAsync(_recentPathManager);
+        await _webView.InitializeWebViewAsync();
+
+        if (_customReportListView.Items.Count == 0 && !_recentPathManager.Empty)
+        {
+            await ImportAsync(_recentPathManager.Paths.First());
+        }
     }
 
     private void OnDragOver(object sender, DragEventArgs e)
@@ -212,11 +223,6 @@ internal partial class BinderForm : Form
         }
     }
 
-    private void OnNewToolStripMenuItemClick(object sender, EventArgs e)
-    {
-        _customReportListView.Clear();
-    }
-
     private async Task<bool> TryCancelAsync()
     {
         //switch (FormattedStrings.ShowCancelMessage(_company))
@@ -231,6 +237,18 @@ internal partial class BinderForm : Form
         //return !await SaveAsync();
 
         return false;
+    }
+
+    private async void OnNewToolStripMenuItemClick(object sender, EventArgs e)
+    {
+        if (await TryCancelAsync())
+        {
+            return;
+        }
+
+        _customReportListView.Items.Clear();
+
+        _path = null;
     }
 
     private async Task ImportAsync(string path)
@@ -268,6 +286,8 @@ internal partial class BinderForm : Form
             }
 
             _path = path;
+
+            _recentPathManager.Add(path);
         });
     }
 
@@ -311,6 +331,8 @@ internal partial class BinderForm : Form
                     FormattedStrings.ShowNotSupportedMessage(extension);
                     break;
             }
+
+            _recentPathManager.Add(path);
         });
 
         form.Close();
@@ -356,6 +378,18 @@ internal partial class BinderForm : Form
         return true;
     }
 
+    public async Task<bool> OpenAsync()
+    {
+        if (TryGetOpenPath(JsonFilterIndex, out string? path))
+        {
+            await ImportAsync(path);
+
+            return true;
+        }
+
+        return false;
+    }
+
     private async void OnOpenToolStripMenuItemClick(object sender, EventArgs e)
     {
         if (await TryCancelAsync() || !TryGetOpenPath(JsonFilterIndex, out string? path))
@@ -366,7 +400,7 @@ internal partial class BinderForm : Form
         await ImportAsync(path);
     }
 
-    public bool TryGetOpenPath(int filterIndex, [NotNullWhen(true)] out string? result)
+    private bool TryGetOpenPath(int filterIndex, [NotNullWhen(true)] out string? result)
     {
         _openFileDialog.FilterIndex = filterIndex + FilterOffset;
 
@@ -402,7 +436,7 @@ internal partial class BinderForm : Form
 
     private void Print(string path)
     {
-        Queue<IReportView> queue = new Queue<IReportView>(Sections);
+        Queue<IReportView> queue = new Queue<IReportView>(Views);
         SavingForm savingForm = new SavingForm()
         {
             MaxProgress = queue.Count

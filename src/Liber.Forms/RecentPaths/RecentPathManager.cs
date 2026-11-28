@@ -4,21 +4,18 @@
 
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Linq;
 using System.Text.Json;
-using System.Windows.Shell;
 using Liber.Forms.Properties;
 
 namespace Liber.Forms.RecentPaths;
 
-internal class RecentPathManager : Component
+internal class RecentPathManager
 {
     private readonly Dictionary<string, DateTime> _dates = new Dictionary<string, DateTime>();
 
     private SortedSet<RecentPath>? _paths;
 
-    [Browsable(false)]
     public bool Empty
     {
         get
@@ -32,7 +29,6 @@ internal class RecentPathManager : Component
         }
     }
 
-    [Browsable(false)]
     public IEnumerable<string> Paths
     {
         get
@@ -51,26 +47,24 @@ internal class RecentPathManager : Component
         }
     }
 
-    [DefaultValue(10)]
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public int MaxPaths { get; set; } = 10;
+
+    public string PropertyName { get; }
 
     public event EventHandler? Invalidated;
 
-    public RecentPathManager() { }
-
-    public RecentPathManager(IContainer container)
+    public RecentPathManager(string propertyName)
     {
-        container.Add(this);
+        PropertyName = propertyName;
     }
 
     public void Add(string path)
     {
-        try
-        {
-            JumpList.AddToRecentCategory(path);
-        }
-        catch { }
+        //try
+        //{
+        //    JumpList.AddToRecentCategory(path);
+        //}
+        //catch { }
 
         DateTime modified = DateTime.Now;
 
@@ -107,7 +101,7 @@ internal class RecentPathManager : Component
             }
         }
 
-        Settings.Default.RecentPaths = JsonSerializer.Serialize(_paths, SerializationOptions.Json);
+        Settings.Default[PropertyName] = JsonSerializer.Serialize(_paths, SerializationOptions.Json);
 
         Settings.Default.Save();
     }
@@ -118,7 +112,14 @@ internal class RecentPathManager : Component
 
         try
         {
-            paths = JsonSerializer.Deserialize<RecentPath[]>(Settings.Default.RecentPaths, SerializationOptions.Json);
+            string? value = Settings.Default[PropertyName].ToString();
+
+            if (value == null)
+            {
+                return;
+            }
+
+            paths = JsonSerializer.Deserialize<RecentPath[]>(value, SerializationOptions.Json);
 
             if (paths == null)
             {

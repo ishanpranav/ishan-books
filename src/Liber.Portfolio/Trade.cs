@@ -25,24 +25,26 @@ public class Trade :
 
     [JsonConstructor]
     public Trade(
+        Guid id,
+        Guid securityId,
         DateTime posted,
         TradeType type,
-        decimal cost,
-        decimal quantity,
-        decimal commission)
+        decimal quantity)
     {
+        Id = id;
+        SecurityId = securityId;
         Posted = posted;
         Type = type;
-        Cost = cost;
         Quantity = quantity;
-        Commission = commission;
     }
 
+    public Guid Id { get; internal set; }
+    public Guid SecurityId { get; internal set; }
     public DateTime Posted { get; internal set; }
     public TradeType Type { get; internal set; }
-    public decimal Cost { get; internal set; }
     public decimal Quantity { get; internal set; }
-    public decimal Commission { get; internal set; }
+    public decimal Cost { get; set; }
+    public decimal Commission { get; set; }
 
     public override string ToString()
     {
@@ -95,21 +97,14 @@ public class Trade :
             return result;
         }
 
-        result = Quantity.CompareTo(other.Quantity);
+        result = other.Quantity.CompareTo(Quantity);
 
         if (result != 0)
         {
             return result;
         }
 
-        result = Cost.CompareTo(other.Cost);
-
-        if (result != 0)
-        {
-            return result;
-        }
-
-        return Commission.CompareTo(other.Commission);
+        return Id.CompareTo(other.Id);
     }
 
     public override bool Equals(object? obj)
@@ -134,22 +129,21 @@ public class Trade :
             return false;
         }
 
-        return security == other.security &&
-            Posted == other.Posted &&
-            Type == other.Type &&
-            Quantity == other.Quantity &&
-            Cost == other.Cost &&
-            Commission == other.Commission;
+        return other.Id == Id;
     }
 
     public override int GetHashCode()
     {
-        return HashCode.Combine(security, Posted, Type, Quantity, Cost, Commission);
+        return Id.GetHashCode();
     }
 
     public Trade Clone()
     {
-        return new Trade(Posted, Type, Cost, Quantity, Commission);
+        return new Trade(Guid.Empty, SecurityId, Posted, Type, Quantity)
+        {
+            Cost = Cost,
+            Commission = Commission
+        };
     }
 
     object ICloneable.Clone()

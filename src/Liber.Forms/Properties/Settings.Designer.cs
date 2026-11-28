@@ -26,12 +26,12 @@ namespace Liber.Forms.Properties {
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("{}")]
-        public string RecentPaths {
+        public string CompanyRecentPaths {
             get {
-                return ((string)(this["RecentPaths"]));
+                return ((string)(this["CompanyRecentPaths"]));
             }
             set {
-                this["RecentPaths"] = value;
+                this["CompanyRecentPaths"] = value;
             }
         }
         
@@ -186,6 +186,42 @@ namespace Liber.Forms.Properties {
             }
             set {
                 this["LastSymbol"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("{}")]
+        public string BinderRecentPaths {
+            get {
+                return ((string)(this["BinderRecentPaths"]));
+            }
+            set {
+                this["BinderRecentPaths"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("{}")]
+        public string PortfolioRecentPaths {
+            get {
+                return ((string)(this["PortfolioRecentPaths"]));
+            }
+            set {
+                this["PortfolioRecentPaths"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string ReportsRecentPaths {
+            get {
+                return ((string)(this["ReportsRecentPaths"]));
+            }
+            set {
+                this["ReportsRecentPaths"] = value;
             }
         }
     }

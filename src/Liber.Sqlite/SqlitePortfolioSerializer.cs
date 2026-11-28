@@ -5,7 +5,9 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Data.Common;
 using System.Threading.Tasks;
+using System.Transactions;
 using Microsoft.Data.Sqlite;
 
 namespace Liber.Sqlite;
@@ -54,24 +56,6 @@ public static class SqlitePortfolioSerializer
 
                 progress.Tick();
 
-                foreach (Trade trade in security.Trades)
-                {
-                    await using (SqliteCommand command = connection.CreateCommand())
-                    {
-                        command.Transaction = dbTransaction;
-                        command.CommandText = Queries.InsertTrade;
-
-                        command.Parameters.AddWithValue("@securityId", security.Id);
-                        command.Parameters.AddWithValue("@posted", trade.Posted);
-                        command.Parameters.AddWithValue("@type", trade.Type);
-                        command.Parameters.AddWithValue("@cost", trade.Cost);
-                        command.Parameters.AddWithValue("@quantity", trade.Quantity);
-                        command.Parameters.AddWithValue("@commission", trade.Commission);
-
-                        await command.ExecuteNonQueryAsync();
-                    }
-                }
-
                 foreach (Price price in security.Prices)
                 {
                     await using (SqliteCommand command = connection.CreateCommand())
@@ -106,6 +90,24 @@ public static class SqlitePortfolioSerializer
             }
 
             await dbTransaction.CommitAsync();
+        }
+
+        foreach (Trade trade in value.Trades)
+        {
+            await using (SqliteCommand command = connection.CreateCommand())
+            {
+                command.CommandText = Queries.InsertTrade;
+
+                command.Parameters.AddWithValue("@id", trade.Id);
+                command.Parameters.AddWithValue("@securityId", trade.SecurityId);
+                command.Parameters.AddWithValue("@posted", trade.Posted);
+                command.Parameters.AddWithValue("@type", trade.Type);
+                command.Parameters.AddWithValue("@cost", trade.Cost);
+                command.Parameters.AddWithValue("@quantity", trade.Quantity);
+                command.Parameters.AddWithValue("@commission", trade.Commission);
+
+                await command.ExecuteNonQueryAsync();
+            }
         }
 
         await using (SqliteCommand command = connection.CreateCommand())
@@ -152,34 +154,6 @@ public static class SqlitePortfolioSerializer
         await using SqliteConnection connection = SqliteUtilities.CreateConnection(path, password);
 
         await connection.OpenAsync();
-
-        Dictionary<Guid, List<Trade>> trades = new Dictionary<Guid, List<Trade>>();
-
-        await using (SqliteCommand command = connection.CreateCommand())
-        {
-            command.CommandText = Queries.SelectTrades;
-
-            await using (SqliteDataReader reader = await command.ExecuteReaderAsync())
-            {
-                while (await reader.ReadAsync())
-                {
-                    Guid securityId = reader.GetGuid(0);
-
-                    if (!trades.TryGetValue(securityId, out List<Trade>? values))
-                    {
-                        values = new List<Trade>();
-                        trades[securityId] = values;
-                    }
-
-                    values.Add(new Trade(
-                        reader.GetDateTime(1),
-                        await reader.GetFieldValueAsync<TradeType>(2),
-                        reader.GetDecimal(3),
-                        reader.GetDecimal(4),
-                        reader.GetDecimal(5)));
-                }
-            }
-        }
 
         Dictionary<Guid, List<Price>> prices = new Dictionary<Guid, List<Price>>();
 
@@ -246,11 +220,6 @@ public static class SqlitePortfolioSerializer
                 {
                     Guid id = reader.GetGuid(0);
 
-                    if (!trades.TryGetValue(id, out List<Trade>? securityTrades))
-                    {
-                        securityTrades = new List<Trade>();
-                    }
-
                     if (!prices.TryGetValue(id, out List<Price>? securityPrices))
                     {
                         securityPrices = new List<Price>();
@@ -261,10 +230,34 @@ public static class SqlitePortfolioSerializer
                         securityDividends = new List<Dividend>();
                     }
 
-                    securities.Add(new Security(id, reader.GetString(1), securityTrades, securityPrices, securityDividends)
+                    securities.Add(new Security(id, reader.GetString(1), securityPrices, securityDividends)
                     {
                         Name = await SqliteUtilities.GetStringAsync(reader, 2),
                         Color = await SqliteUtilities.GetColorAsync(reader, 3)
+                    });
+                }
+            }
+        }
+
+        List<Trade> trades = new List<Trade>();
+
+        await using (SqliteCommand command = connection.CreateCommand())
+        {
+            command.CommandText = Queries.SelectTrades;
+
+            await using (SqliteDataReader reader = await command.ExecuteReaderAsync())
+            {
+                while (await reader.ReadAsync())
+                {
+                    trades.Add(new Trade(
+                        reader.GetGuid(0),
+                        reader.GetGuid(1),
+                        reader.GetDateTime(2),
+                        await reader.GetFieldValueAsync<TradeType>(3),
+                        reader.GetDecimal(4))
+                    {
+                        Cost = reader.GetDecimal(5),
+                        Commission = reader.GetDecimal(6)
                     });
                 }
             }
@@ -278,7 +271,7 @@ public static class SqlitePortfolioSerializer
             {
                 await reader.ReadAsync();
 
-                return new Portfolio(securities)
+                return new Portfolio(securities, trades)
                 {
                     Name = await SqliteUtilities.GetStringAsync(reader, 0),
                     Color = await SqliteUtilities.GetColorAsync(reader, 1),

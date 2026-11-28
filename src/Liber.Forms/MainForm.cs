@@ -22,6 +22,7 @@ using Liber.Forms.Forms;
 using Liber.Forms.Help;
 using Liber.Forms.Lines;
 using Liber.Forms.Properties;
+using Liber.Forms.RecentPaths;
 using Liber.Forms.Reports;
 using Liber.Forms.Reports.Gdi;
 using Liber.Forms.Reports.Html;
@@ -40,13 +41,12 @@ internal partial class MainForm : Form
 {
     private readonly JsonCompanyWriter _jsonWriter = new JsonCompanyWriter(SerializationOptions.Json);
     private readonly XmlReportWriter _xmlWriter = new XmlReportWriter();
-    private readonly Dictionary<string, Guid> _nameKeys = new Dictionary<string, Guid>();
 
     private bool _pendingClose;
     private string? _path;
     private ReportEngine _engine;
     private Company _company;
-    private Portfolio _portfolio;
+    private RecentPathManager _recentPathManager = new RecentPathManager(nameof(Settings.Default.CompanyRecentPaths));
     private AlphaVantageClient? _client;
 
     public event EventHandler? Loaded;
@@ -57,7 +57,6 @@ internal partial class MainForm : Form
         SystemFeatures.Initialize(this);
         SetCompany(new Company());
 
-        _portfolio = new Portfolio();
         Text = SystemFeatures.ApplicationName;
         _factory.Parent = this;
     }
@@ -357,7 +356,7 @@ internal partial class MainForm : Form
         await ImportAsync(paths[0]);
     }
 
-    private async void OnNewToolStripMenuItemClick(object sender, EventArgs e)
+    private async void OnNewCompanyToolStripMenuItemClick(object sender, EventArgs e)
     {
         if (await TryCancelAsync())
         {
@@ -372,6 +371,13 @@ internal partial class MainForm : Form
         {
             SetCompany(form.Company);
         }
+    }
+
+    private void OnNewPortfolioToolStripMenuItemClick(object sender, EventArgs e)
+    {
+        SecuritiesForm form = new SecuritiesForm(new Portfolio(), GetAlphaVantageClient());
+
+        _factory.Register(Guid.NewGuid(), form);
     }
 
     private async Task<bool> TryCancelAsync()
@@ -417,7 +423,7 @@ internal partial class MainForm : Form
         return true;
     }
 
-    private async void OnOpenToolStripMenuItemClick(object sender, EventArgs e)
+    private async void OnOpenCompanyToolStripMenuItemClick(object sender, EventArgs e)
     {
         if (await TryCancelAsync() || !TryGetOpenPath(FilterIndex.AllSupportedFiles, out string? path))
         {
@@ -425,6 +431,34 @@ internal partial class MainForm : Form
         }
 
         await ImportAsync(path);
+    }
+
+    private async void OnOpenPortfolioToolStripMenuItemClick(object sender, EventArgs e)
+    {
+        SecuritiesForm form = new SecuritiesForm(new Portfolio(), GetAlphaVantageClient());
+
+        //if (await form.OpenAsync())
+        //{
+        //    _factory.Register(Guid.NewGuid(), form);
+        //}
+        //else
+        //{
+        //    form.Close();
+        //}
+    }
+
+    private async void OnOpenBinderToolStripMenuItemClick(object sender, EventArgs e)
+    {
+        BinderForm form = new BinderForm(_engine, Array.Empty<IReportView>());
+
+        if (await form.OpenAsync())
+        {
+            _factory.Register(Guid.NewGuid(), form);
+        }
+        else
+        {
+            form.Close();
+        }
     }
 
     public bool TryGetOpenPath(FilterIndex filterIndex, [NotNullWhen(true)] out string? result)
@@ -820,8 +854,11 @@ internal partial class MainForm : Form
             await using FileStream input = File.OpenRead(path);
 
             IReadOnlyCollection<YahooFinanceTrade> trades = await CsvSerializer.DeserializeAsync<YahooFinanceTrade>(input);
+            Portfolio portfolio = new Portfolio();
 
-            _factory.Register(Guid.NewGuid(), new ImportTradesForm(_portfolio, _factory, trades, GetAlphaVantageClient()));
+            _factory.Register(Guid.NewGuid(), new ImportTradesForm(portfolio, _factory, trades, GetAlphaVantageClient()));
+
+            // tood: show portfolio
         });
     }
 
@@ -941,10 +978,14 @@ internal partial class MainForm : Form
             return;
         }
 
-        _factory.Register(key, new SecuritiesForm(_portfolio, GetAlphaVantageClient())
+        Portfolio portfolio = new Portfolio();
+
+        _factory.Register(key, new SecuritiesForm(portfolio, GetAlphaVantageClient())
         {
             TabPage = tabPage
         });
+
+        // TODO: show portfolio
     }
 
     private void OnTradesToolStripMenuItemClick(object sender, EventArgs e)

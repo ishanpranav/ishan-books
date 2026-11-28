@@ -108,6 +108,7 @@ public static class SqliteCompanySerializer
 
                 progress.Tick();
             }
+
             await dbTransaction.CommitAsync();
         }
 

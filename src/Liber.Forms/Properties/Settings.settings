@@ -2,7 +2,7 @@
 <SettingsFile xmlns="http://schemas.microsoft.com/VisualStudio/2004/01/settings" CurrentProfile="(Default)" GeneratedClassNamespace="Liber.Forms.Properties" GeneratedClassName="Settings">
   <Profiles />
   <Settings>
-    <Setting Name="RecentPaths" Type="System.String" Scope="User">
+    <Setting Name="CompanyRecentPaths" Type="System.String" Scope="User">
       <Value Profile="(Default)">{}</Value>
     </Setting>
     <Setting Name="Culture" Type="System.String" Scope="User">
@@ -137,6 +137,15 @@
     </Setting>
     <Setting Name="LastSymbol" Type="System.String" Scope="User">
       <Value Profile="(Default)">MSFT</Value>
+    </Setting>
+    <Setting Name="BinderRecentPaths" Type="System.String" Scope="User">
+      <Value Profile="(Default)">{}</Value>
+    </Setting>
+    <Setting Name="PortfolioRecentPaths" Type="System.String" Scope="User">
+      <Value Profile="(Default)">{}</Value>
+    </Setting>
+    <Setting Name="ReportsRecentPaths" Type="System.String" Scope="User">
+      <Value Profile="(Default)" />
     </Setting>
   </Settings>
 </SettingsFile>

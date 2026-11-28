@@ -36,7 +36,15 @@ partial class MainForm
         _menuStrip = new System.Windows.Forms.MenuStrip();
         fileToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
         newToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+        newCompanyToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+        toolStripSeparator24 = new System.Windows.Forms.ToolStripSeparator();
+        newPortfolioToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+        newBinderToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
         openToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+        openCompanyToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+        toolStripSeparator25 = new System.Windows.Forms.ToolStripSeparator();
+        openPortfolioToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+        openBinderToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
         importToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
         importAccountsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
         importTransactionsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -88,8 +96,6 @@ partial class MainForm
         reconcileAccountToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
         removeAccountToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
         toolStripSeparator13 = new System.Windows.Forms.ToolStripSeparator();
-        binderToolStripMenuItem1 = new System.Windows.Forms.ToolStripMenuItem();
-        toolStripSeparator18 = new System.Windows.Forms.ToolStripSeparator();
         splashScreenToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
         reportsToolStripMenuItem1 = new System.Windows.Forms.ToolStripMenuItem();
         otherReportsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -100,6 +106,7 @@ partial class MainForm
         toolStripSeparator21 = new System.Windows.Forms.ToolStripSeparator();
         alphaVantageSettingsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
         toolStripSeparator22 = new System.Windows.Forms.ToolStripSeparator();
+        portfolioDashboardReportToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
         formToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
         closeAllToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
         formsToolStripSeparator = new System.Windows.Forms.ToolStripSeparator();
@@ -112,8 +119,16 @@ partial class MainForm
         toolStripSeparator16 = new System.Windows.Forms.ToolStripSeparator();
         aboutToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
         _toolStrip = new System.Windows.Forms.ToolStrip();
-        newToolStripButton = new System.Windows.Forms.ToolStripButton();
-        openToolStripButton = new System.Windows.Forms.ToolStripButton();
+        newToolStripSplitButton = new System.Windows.Forms.ToolStripSplitButton();
+        newCompanyToolStripMenuItem1 = new System.Windows.Forms.ToolStripMenuItem();
+        toolStripSeparator26 = new System.Windows.Forms.ToolStripSeparator();
+        newPortfolioToolStripMenuItem1 = new System.Windows.Forms.ToolStripMenuItem();
+        newCustomReportToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+        openToolStripSplitButton = new System.Windows.Forms.ToolStripSplitButton();
+        openCompanyToolStripMenuItem1 = new System.Windows.Forms.ToolStripMenuItem();
+        toolStripSeparator29 = new System.Windows.Forms.ToolStripSeparator();
+        openPortfolioToolStripMenuItem1 = new System.Windows.Forms.ToolStripMenuItem();
+        openCustomReportToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
         saveToolStripButton = new System.Windows.Forms.ToolStripButton();
         saveAsToolStripButton = new System.Windows.Forms.ToolStripButton();
         toolStripSeparator6 = new System.Windows.Forms.ToolStripSeparator();
@@ -127,9 +142,7 @@ partial class MainForm
         taskItemsToolStripButton = new System.Windows.Forms.ToolStripButton();
         _openFileDialog = new System.Windows.Forms.OpenFileDialog();
         _saveFileDialog = new System.Windows.Forms.SaveFileDialog();
-        _recentPathManager = new RecentPathManager(components);
         _factory = new FormFactory(components);
-        portfolioDashboardReportToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
         _menuStrip.SuspendLayout();
         _toolStrip.SuspendLayout();
         SuspendLayout();
@@ -148,17 +161,63 @@ partial class MainForm
         // 
         // newToolStripMenuItem
         // 
-        newToolStripMenuItem.Image = VisualStudioImageLibrary.AddDocument;
+        newToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { newCompanyToolStripMenuItem, toolStripSeparator24, newPortfolioToolStripMenuItem, newBinderToolStripMenuItem });
         resources.ApplyResources(newToolStripMenuItem, "newToolStripMenuItem");
         newToolStripMenuItem.Name = "newToolStripMenuItem";
-        newToolStripMenuItem.Click += OnNewToolStripMenuItemClick;
+        // 
+        // newCompanyToolStripMenuItem
+        // 
+        newCompanyToolStripMenuItem.Image = VisualStudioImageLibrary.AddDocument;
+        newCompanyToolStripMenuItem.Name = "newCompanyToolStripMenuItem";
+        resources.ApplyResources(newCompanyToolStripMenuItem, "newCompanyToolStripMenuItem");
+        newCompanyToolStripMenuItem.Click += OnNewCompanyToolStripMenuItemClick;
+        // 
+        // toolStripSeparator24
+        // 
+        toolStripSeparator24.Name = "toolStripSeparator24";
+        resources.ApplyResources(toolStripSeparator24, "toolStripSeparator24");
+        // 
+        // newPortfolioToolStripMenuItem
+        // 
+        newPortfolioToolStripMenuItem.Name = "newPortfolioToolStripMenuItem";
+        resources.ApplyResources(newPortfolioToolStripMenuItem, "newPortfolioToolStripMenuItem");
+        newPortfolioToolStripMenuItem.Click += OnNewPortfolioToolStripMenuItemClick;
+        // 
+        // newBinderToolStripMenuItem
+        // 
+        newBinderToolStripMenuItem.Name = "newBinderToolStripMenuItem";
+        resources.ApplyResources(newBinderToolStripMenuItem, "newBinderToolStripMenuItem");
+        newBinderToolStripMenuItem.Click += OnBinderToolStripMenuItemClick;
         // 
         // openToolStripMenuItem
         // 
-        openToolStripMenuItem.Image = VisualStudioImageLibrary.OpenFile;
+        openToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { openCompanyToolStripMenuItem, toolStripSeparator25, openPortfolioToolStripMenuItem, openBinderToolStripMenuItem });
         resources.ApplyResources(openToolStripMenuItem, "openToolStripMenuItem");
         openToolStripMenuItem.Name = "openToolStripMenuItem";
-        openToolStripMenuItem.Click += OnOpenToolStripMenuItemClick;
+        // 
+        // openCompanyToolStripMenuItem
+        // 
+        openCompanyToolStripMenuItem.Image = VisualStudioImageLibrary.OpenFile;
+        openCompanyToolStripMenuItem.Name = "openCompanyToolStripMenuItem";
+        resources.ApplyResources(openCompanyToolStripMenuItem, "openCompanyToolStripMenuItem");
+        openCompanyToolStripMenuItem.Click += OnOpenCompanyToolStripMenuItemClick;
+        // 
+        // toolStripSeparator25
+        // 
+        toolStripSeparator25.Name = "toolStripSeparator25";
+        resources.ApplyResources(toolStripSeparator25, "toolStripSeparator25");
+        // 
+        // openPortfolioToolStripMenuItem
+        // 
+        openPortfolioToolStripMenuItem.Name = "openPortfolioToolStripMenuItem";
+        resources.ApplyResources(openPortfolioToolStripMenuItem, "openPortfolioToolStripMenuItem");
+        openPortfolioToolStripMenuItem.Click += OnOpenPortfolioToolStripMenuItemClick;
+        // 
+        // openBinderToolStripMenuItem
+        // 
+        openBinderToolStripMenuItem.Name = "openBinderToolStripMenuItem";
+        resources.ApplyResources(openBinderToolStripMenuItem, "openBinderToolStripMenuItem");
+        openBinderToolStripMenuItem.Click += OnOpenBinderToolStripMenuItemClick;
         // 
         // importToolStripMenuItem
         // 
@@ -442,7 +501,7 @@ partial class MainForm
         // 
         // otherWindowsToolStripMenuItem
         // 
-        otherWindowsToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { newAccountToolStripMenuItem, reconcileAccountToolStripMenuItem, removeAccountToolStripMenuItem, toolStripSeparator13, binderToolStripMenuItem1, toolStripSeparator18, splashScreenToolStripMenuItem });
+        otherWindowsToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { newAccountToolStripMenuItem, reconcileAccountToolStripMenuItem, removeAccountToolStripMenuItem, toolStripSeparator13, splashScreenToolStripMenuItem });
         otherWindowsToolStripMenuItem.Name = "otherWindowsToolStripMenuItem";
         resources.ApplyResources(otherWindowsToolStripMenuItem, "otherWindowsToolStripMenuItem");
         // 
@@ -470,18 +529,6 @@ partial class MainForm
         // 
         toolStripSeparator13.Name = "toolStripSeparator13";
         resources.ApplyResources(toolStripSeparator13, "toolStripSeparator13");
-        // 
-        // binderToolStripMenuItem1
-        // 
-        binderToolStripMenuItem1.Image = VisualStudioImageLibrary.ReportDesign;
-        binderToolStripMenuItem1.Name = "binderToolStripMenuItem1";
-        resources.ApplyResources(binderToolStripMenuItem1, "binderToolStripMenuItem1");
-        binderToolStripMenuItem1.Click += OnBinderToolStripMenuItemClick;
-        // 
-        // toolStripSeparator18
-        // 
-        toolStripSeparator18.Name = "toolStripSeparator18";
-        resources.ApplyResources(toolStripSeparator18, "toolStripSeparator18");
         // 
         // splashScreenToolStripMenuItem
         // 
@@ -540,6 +587,12 @@ partial class MainForm
         // 
         toolStripSeparator22.Name = "toolStripSeparator22";
         resources.ApplyResources(toolStripSeparator22, "toolStripSeparator22");
+        // 
+        // portfolioDashboardReportToolStripMenuItem
+        // 
+        portfolioDashboardReportToolStripMenuItem.Name = "portfolioDashboardReportToolStripMenuItem";
+        resources.ApplyResources(portfolioDashboardReportToolStripMenuItem, "portfolioDashboardReportToolStripMenuItem");
+        portfolioDashboardReportToolStripMenuItem.Click += OnPortfolioDashboardReportToolStripMenuItemClick;
         // 
         // formToolStripMenuItem
         // 
@@ -610,25 +663,75 @@ partial class MainForm
         // 
         // _toolStrip
         // 
-        _toolStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { newToolStripButton, openToolStripButton, saveToolStripButton, saveAsToolStripButton, toolStripSeparator6, accountsToolStripButton, transactionToolStripButton, toolStripSeparator10, transactionsToolStripButton, toolStripSeparator11, reportsToolStripButton, toolStripSeparator15, taskItemsToolStripButton });
+        _toolStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { newToolStripSplitButton, openToolStripSplitButton, saveToolStripButton, saveAsToolStripButton, toolStripSeparator6, accountsToolStripButton, transactionToolStripButton, toolStripSeparator10, transactionsToolStripButton, toolStripSeparator11, reportsToolStripButton, toolStripSeparator15, taskItemsToolStripButton });
         resources.ApplyResources(_toolStrip, "_toolStrip");
         _toolStrip.Name = "_toolStrip";
         // 
-        // newToolStripButton
+        // newToolStripSplitButton
         // 
-        newToolStripButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
-        newToolStripButton.Image = VisualStudioImageLibrary.AddDocument;
-        resources.ApplyResources(newToolStripButton, "newToolStripButton");
-        newToolStripButton.Name = "newToolStripButton";
-        newToolStripButton.Click += OnNewToolStripMenuItemClick;
+        newToolStripSplitButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+        newToolStripSplitButton.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { newCompanyToolStripMenuItem1, toolStripSeparator26, newPortfolioToolStripMenuItem1, newCustomReportToolStripMenuItem });
+        newToolStripSplitButton.Image = VisualStudioImageLibrary.AddDocument;
+        resources.ApplyResources(newToolStripSplitButton, "newToolStripSplitButton");
+        newToolStripSplitButton.Name = "newToolStripSplitButton";
+        newToolStripSplitButton.ButtonClick += OnNewCompanyToolStripMenuItemClick;
         // 
-        // openToolStripButton
+        // newCompanyToolStripMenuItem1
         // 
-        openToolStripButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
-        openToolStripButton.Image = VisualStudioImageLibrary.OpenFile;
-        resources.ApplyResources(openToolStripButton, "openToolStripButton");
-        openToolStripButton.Name = "openToolStripButton";
-        openToolStripButton.Click += OnOpenToolStripMenuItemClick;
+        newCompanyToolStripMenuItem1.Image = VisualStudioImageLibrary.AddDocument;
+        newCompanyToolStripMenuItem1.Name = "newCompanyToolStripMenuItem1";
+        resources.ApplyResources(newCompanyToolStripMenuItem1, "newCompanyToolStripMenuItem1");
+        newCompanyToolStripMenuItem1.Click += OnNewCompanyToolStripMenuItemClick;
+        // 
+        // toolStripSeparator26
+        // 
+        toolStripSeparator26.Name = "toolStripSeparator26";
+        resources.ApplyResources(toolStripSeparator26, "toolStripSeparator26");
+        // 
+        // newPortfolioToolStripMenuItem1
+        // 
+        newPortfolioToolStripMenuItem1.Name = "newPortfolioToolStripMenuItem1";
+        resources.ApplyResources(newPortfolioToolStripMenuItem1, "newPortfolioToolStripMenuItem1");
+        newPortfolioToolStripMenuItem1.Click += OnNewPortfolioToolStripMenuItemClick;
+        // 
+        // newCustomReportToolStripMenuItem
+        // 
+        newCustomReportToolStripMenuItem.Name = "newCustomReportToolStripMenuItem";
+        resources.ApplyResources(newCustomReportToolStripMenuItem, "newCustomReportToolStripMenuItem");
+        newCustomReportToolStripMenuItem.Click += OnBinderToolStripMenuItemClick;
+        // 
+        // openToolStripSplitButton
+        // 
+        openToolStripSplitButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+        openToolStripSplitButton.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { openCompanyToolStripMenuItem1, toolStripSeparator29, openPortfolioToolStripMenuItem1, openCustomReportToolStripMenuItem });
+        openToolStripSplitButton.Image = VisualStudioImageLibrary.OpenFile;
+        resources.ApplyResources(openToolStripSplitButton, "openToolStripSplitButton");
+        openToolStripSplitButton.Name = "openToolStripSplitButton";
+        openToolStripSplitButton.ButtonClick += OnOpenCompanyToolStripMenuItemClick;
+        // 
+        // openCompanyToolStripMenuItem1
+        // 
+        openCompanyToolStripMenuItem1.Image = VisualStudioImageLibrary.OpenFile;
+        openCompanyToolStripMenuItem1.Name = "openCompanyToolStripMenuItem1";
+        resources.ApplyResources(openCompanyToolStripMenuItem1, "openCompanyToolStripMenuItem1");
+        openCompanyToolStripMenuItem1.Click += OnOpenCompanyToolStripMenuItemClick;
+        // 
+        // toolStripSeparator29
+        // 
+        toolStripSeparator29.Name = "toolStripSeparator29";
+        resources.ApplyResources(toolStripSeparator29, "toolStripSeparator29");
+        // 
+        // openPortfolioToolStripMenuItem1
+        // 
+        openPortfolioToolStripMenuItem1.Name = "openPortfolioToolStripMenuItem1";
+        resources.ApplyResources(openPortfolioToolStripMenuItem1, "openPortfolioToolStripMenuItem1");
+        openPortfolioToolStripMenuItem1.Click += OnOpenPortfolioToolStripMenuItemClick;
+        // 
+        // openCustomReportToolStripMenuItem
+        // 
+        openCustomReportToolStripMenuItem.Name = "openCustomReportToolStripMenuItem";
+        resources.ApplyResources(openCustomReportToolStripMenuItem, "openCustomReportToolStripMenuItem");
+        openCustomReportToolStripMenuItem.Click += OnOpenBinderToolStripMenuItemClick;
         // 
         // saveToolStripButton
         // 
@@ -720,19 +823,9 @@ partial class MainForm
         _saveFileDialog.FilterIndex = 3;
         _saveFileDialog.RestoreDirectory = true;
         // 
-        // _recentPathManager
-        // 
-        _recentPathManager.Invalidated += OnRecentPathManagerInvalidated;
-        // 
         // _factory
         // 
         _factory.Invalidated += OnFactoryInvalidated;
-        // 
-        // portfolioDashboardReportToolStripMenuItem
-        // 
-        portfolioDashboardReportToolStripMenuItem.Name = "portfolioDashboardReportToolStripMenuItem";
-        resources.ApplyResources(portfolioDashboardReportToolStripMenuItem, "portfolioDashboardReportToolStripMenuItem");
-        portfolioDashboardReportToolStripMenuItem.Click += OnPortfolioDashboardReportToolStripMenuItemClick;
         // 
         // MainForm
         // 
@@ -771,15 +864,12 @@ partial class MainForm
     private System.Windows.Forms.ToolStripMenuItem exitToolStripMenuItem;
     private System.Windows.Forms.ToolStripMenuItem editToolStripMenuItem1;
     private System.Windows.Forms.ToolStrip _toolStrip;
-    private System.Windows.Forms.ToolStripButton newToolStripButton;
-    private System.Windows.Forms.ToolStripButton openToolStripButton;
     private System.Windows.Forms.ToolStripButton saveToolStripButton;
     private System.Windows.Forms.ToolStripSeparator toolStripSeparator6;
     private System.Windows.Forms.OpenFileDialog _openFileDialog;
     private System.Windows.Forms.SaveFileDialog _saveFileDialog;
     private System.Windows.Forms.ToolStripSeparator toolStripSeparator8;
     private System.Windows.Forms.ToolStripMenuItem recentPathsToolStripMenuItem;
-    private RecentPathManager _recentPathManager;
     private FormFactory _factory;
     private System.Windows.Forms.ToolStripMenuItem editToolStripMenuItem;
     private System.Windows.Forms.ToolStripMenuItem viewToolStripMenuItem;
@@ -843,10 +933,8 @@ partial class MainForm
     private System.Windows.Forms.ToolStripMenuItem findToolStripMenuItem;
     private System.Windows.Forms.ToolStripMenuItem binderToolStripMenuItem;
     private System.Windows.Forms.ToolStripButton saveAsToolStripButton;
-    private System.Windows.Forms.ToolStripMenuItem binderToolStripMenuItem1;
     private System.Windows.Forms.ToolStripSeparator toolStripSeparator20;
     private System.Windows.Forms.ToolStripMenuItem importTradesToolStripMenuItem;
-    private System.Windows.Forms.ToolStripSeparator toolStripSeparator18;
     private System.Windows.Forms.ToolStripMenuItem portfolioToolStripMenuItem;
     private System.Windows.Forms.ToolStripMenuItem tradesToolStripMenuItem;
     private System.Windows.Forms.ToolStripMenuItem securitiesToolStripMenuItem;
@@ -856,4 +944,22 @@ partial class MainForm
     private System.Windows.Forms.ToolStripMenuItem alphaVantageSettingsToolStripMenuItem;
     private System.Windows.Forms.ToolStripSeparator toolStripSeparator22;
     private System.Windows.Forms.ToolStripMenuItem portfolioDashboardReportToolStripMenuItem;
+    private System.Windows.Forms.ToolStripMenuItem newCompanyToolStripMenuItem;
+    private System.Windows.Forms.ToolStripMenuItem newPortfolioToolStripMenuItem;
+    private System.Windows.Forms.ToolStripMenuItem newBinderToolStripMenuItem;
+    private System.Windows.Forms.ToolStripSplitButton newToolStripSplitButton;
+    private System.Windows.Forms.ToolStripMenuItem newCompanyToolStripMenuItem1;
+    private System.Windows.Forms.ToolStripMenuItem newPortfolioToolStripMenuItem1;
+    private System.Windows.Forms.ToolStripSeparator toolStripSeparator24;
+    private System.Windows.Forms.ToolStripSeparator toolStripSeparator25;
+    private System.Windows.Forms.ToolStripMenuItem openPortfolioToolStripMenuItem;
+    private System.Windows.Forms.ToolStripMenuItem openBinderToolStripMenuItem;
+    private System.Windows.Forms.ToolStripSeparator toolStripSeparator26;
+    private System.Windows.Forms.ToolStripMenuItem newCustomReportToolStripMenuItem;
+    private System.Windows.Forms.ToolStripSplitButton openToolStripSplitButton;
+    private System.Windows.Forms.ToolStripMenuItem openCompanyToolStripMenuItem1;
+    private System.Windows.Forms.ToolStripSeparator toolStripSeparator29;
+    private System.Windows.Forms.ToolStripMenuItem openPortfolioToolStripMenuItem1;
+    private System.Windows.Forms.ToolStripMenuItem openCustomReportToolStripMenuItem;
+    private System.Windows.Forms.ToolStripMenuItem openCompanyToolStripMenuItem;
 }

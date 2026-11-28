@@ -64,7 +64,7 @@ public class Company : ICloneable
         foreach (Account account in accounts)
         {
             InitializeAccount(account);
-            AddChildReference(account, account.ParentId);
+            AddParentReference(account, account.ParentId);
         }
 
         foreach (Transaction transaction in transactions)
@@ -340,7 +340,7 @@ public class Company : ICloneable
         return result;
     }
 
-    private void AddChildReference(Account value, Guid parentId)
+    private void AddParentReference(Account value, Guid parentId)
     {
         value.ParentId = parentId;
 
@@ -352,7 +352,7 @@ public class Company : ICloneable
         }
     }
 
-    private void RemoveChildReference(Account value)
+    private void RemoveParentReference(Account value)
     {
         if (value.ParentId != Guid.Empty)
         {
@@ -400,7 +400,7 @@ public class Company : ICloneable
 
         value.Id = id;
 
-        AddChildReference(value, value.ParentId);
+        AddParentReference(value, value.ParentId);
         _accounts.Add(value.Id, value);
         _sortedAccounts.Add(value);
 
@@ -420,8 +420,8 @@ public class Company : ICloneable
 
         if (parentId != value.ParentId)
         {
-            RemoveChildReference(value);
-            AddChildReference(value, parentId);
+            RemoveParentReference(value);
+            AddParentReference(value, parentId);
         }
 
         NextAccountNumber = Math.Max(value.Number, NextAccountNumber);
@@ -453,7 +453,7 @@ public class Company : ICloneable
             return false;
         }
 
-        RemoveChildReference(value);
+        RemoveParentReference(value);
         _accounts.Remove(id);
         _sortedAccounts.Remove(value);
         AccountRemoved?.Invoke(sender: this, new GuidEventArgs(id));
@@ -563,6 +563,7 @@ public class Company : ICloneable
             }
 
             line.transaction = value;
+
             account.lines.Add(line);
             account.IndexReconciledAdd(line);
         }
@@ -576,6 +577,7 @@ public class Company : ICloneable
 
             account.lines.Remove(line);
             account.IndexReconciledRemove(line);
+
             line.transaction = null;
         }
     }

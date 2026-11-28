@@ -7,11 +7,9 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
-using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
-using Liber.Forms.RecentPaths;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 using PdfSharp.Pdf;
@@ -40,7 +38,7 @@ internal class ReportWebView : WebView2
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public CoreWebView2PrintSettings? PrintSettings { get; private set; }
 
-    public async Task InitializeWebViewAsync(RecentPathManager recentPathManager)
+    public async Task InitializeWebViewAsync()
     {
         try
         {
@@ -51,13 +49,8 @@ internal class ReportWebView : WebView2
                 Path.GetDirectoryName(Assembly.GetEntryAssembly()!.Location)!,
                 CoreWebView2HostResourceAccessKind.DenyCors);
 
-            if (!recentPathManager.Empty)
-            {
-                CoreWebView2.Profile.DefaultDownloadFolderPath = Path.GetDirectoryName(recentPathManager.Paths.First());
-            }
-
             CoreWebView2.Profile.PreferredColorScheme = CoreWebView2PreferredColorScheme.Light;
-            //CoreWebView2.Settings.AreBrowserAcceleratorKeysEnabled = false;
+            CoreWebView2.Settings.AreBrowserAcceleratorKeysEnabled = false;
 
 #if !DEBUG
             CoreWebView2.Settings.AreDevToolsEnabled = false;
@@ -67,9 +60,10 @@ internal class ReportWebView : WebView2
             CoreWebView2.NavigationCompleted += OnCoreWebView2NavigationCompleted;
             PrintSettings = CoreWebView2.Environment.CreatePrintSettings();
             PrintSettings.ShouldPrintBackgrounds = true;
-           // PrintSettings.ShouldPrintHeaderAndFooter = false;
+            PrintSettings.ShouldPrintHeaderAndFooter = false;
         }
-        catch (COMException exception) {
+        catch (COMException exception)
+        {
             Debug.WriteLine(exception.Message);
         }
     }
@@ -121,7 +115,7 @@ internal class ReportWebView : WebView2
         }
 
         if (uri.Host != "localhost" && uri.Host != VirtualHost && !uri.IsFile && uri.Scheme != "data")
-        { 
+        {
             e.Cancel = true;
         }
     }

@@ -21,12 +21,14 @@ CREATE TABLE IF NOT EXISTS "Security" (
 );
 
 CREATE TABLE IF NOT EXISTS "Trade" (
+    "Id"         TEXT NOT NULL UNIQUE,
     "SecurityId" TEXT NOT NULL,
     "Posted"     TEXT NOT NULL,
     "Type"       INTEGER NOT NULL,
-    "Cost"       INTEGER NOT NULL,
     "Quantity"   INTEGER NOT NULL,
+    "Cost"       INTEGER NOT NULL,
     "Commission" INTEGER NOT NULL,
+    PRIMARY KEY("Id")
     FOREIGN KEY("SecurityId") REFERENCES "Security"("Id")
 );
 
