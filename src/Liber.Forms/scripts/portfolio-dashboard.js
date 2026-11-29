@@ -18,6 +18,7 @@ const columns = [
     { key: 'unrealizedGain', label: 'Unrealized gain' },
     { key: 'totalGain', label: 'Total gain' },
     { key: 'totalReturn', label: 'Total return %' },
+    { key: 'xirr', label: 'Xirr %' },
     { key: 'trend', label: 'Trend' }
 ];
 
@@ -89,6 +90,7 @@ function calculateRows() {
             price: view.position.price || 0,
             quantity: view.position.quantity,
             cost: view.position.cost,
+            costBasis: view.position.costBasis || 0,
             marketValue: view.position.marketValue,
             unrealizedGain: view.position.unrealizedGain || 0,
             commission: view.position.commission || 0,
@@ -96,7 +98,7 @@ function calculateRows() {
             realizedGain: view.position.realizedGain || 0,
             totalGain: view.position.totalGain || 0,
             totalReturn: percentOf(view.position.totalGain || 0, view.position.costBasis || 0),
-            costBasis: view.position.costBasis || 0,
+            xirr: view.position.xirr || 0,
             timeSeries: timeSeries,
             labels: view.labels || [],
             trendIsUp: timeSeries.length > 1 && timeSeries[timeSeries.length - 1] - timeSeries[0] > 0,
@@ -143,6 +145,7 @@ function calculateTotals(rows) {
     }
 
     totals.totalReturn = percentOf(totals.totalGain, totals.costBasis);
+    totals.xirr = 0;
 
     return totals;
 }
@@ -190,6 +193,7 @@ function drawTableBody(rows) {
                 <td class='text-end ${textColorClass(row.unrealizedGain)}'>${formatSigned(row.unrealizedGain)}</td>
                 <td class='text-end ${textColorClass(row.totalGain)}'>${formatSigned(row.totalGain)}</td>
                 <td class='text-end ${textColorClass(row.totalReturn)}'>${formatSigned(row.totalReturn)}%</td>
+                <td class='text-end ${textColorClass(row.xirr)}'>${formatSigned(row.xirr)}%</td>
                 <td>
                     <div class="portfolio-dashboard-spark">
                         <canvas id='spark-${row.symbol}' aria-hidden='true'></canvas>
@@ -212,7 +216,8 @@ function drawTableFooter(totals) {
             <td class='text-end ${textColorClass(totals.realizedGain)}'>${formatSigned(totals.realizedGain)}</td>
             <td class='text-end ${textColorClass(totals.unrealizedGain)}'>${formatSigned(totals.unrealizedGain)}</td>
             <td class='text-end ${textColorClass(totals.totalGain)}'>${formatSigned(totals.totalGain)}</td>
-            <td class='text-end ${textColorClass(totals.totalGain)}'>${formatSigned(totals.totalReturn)}%</td>
+            <td class='text-end ${textColorClass(totals.totalReturn)}'>${formatSigned(totals.totalReturn)}%</td>
+            <td class='text-end ${textColorClass(totals.xirr)}'>${formatSigned(totals.xirr)}%</td>
             <td></td>
         </tr>`;
 }

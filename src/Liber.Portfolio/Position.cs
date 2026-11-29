@@ -55,4 +55,6 @@ public class Position
             return RealizedGain + UnrealizedGain + Dividend;
         }
     }
+
+    public double Xirr { get; set; }
 }

@@ -8,6 +8,7 @@ using System.Drawing;
 using System.Linq;
 using System.Text.Json.Serialization;
 using Liber.BasisMethods;
+using Liber.Financial;
 
 namespace Liber;
 
@@ -17,6 +18,8 @@ public class Security :
     IComparable,
     IEquatable<Security>
 {
+    private static readonly Xirr s_xirr = new Xirr();
+
     internal readonly SortedSet<Trade> trades = new SortedSet<Trade>();
     internal readonly SortedSet<Price> prices;
     internal readonly SortedSet<Dividend> dividends;
@@ -49,7 +52,7 @@ public class Security :
     }
 
     public Guid Id { get; internal set; }
-    public string Symbol { get; internal set; } 
+    public string Symbol { get; internal set; }
     public string? Name { get; set; }
     public Color Color { get; set; }
 
@@ -123,7 +126,6 @@ public class Security :
 
         return prices.GetViewBetween(new Price(timestamp), max);
     }
-
     public Position? GetPosition(DateTime posted, IBasisMethod basisMethod)
     {
         Price? price = GetPrice(posted);
@@ -134,12 +136,21 @@ public class Security :
             .Where(x => x.Paid.Date <= posted.Date)
             .ToList();
         int i = 0;
+        List<(DateTime, double)> cashFlows = new List<(DateTime, double)>();
 
         void CollectDividendsThrough(DateTime date)
         {
             while (i < list.Count && list[i].Timestamp.Date <= date.Date)
             {
-                dividend += list[i].Value * basisMethod.Quantity;
+                decimal amount = list[i].Value * basisMethod.Quantity;
+
+                dividend += amount;
+
+                if (amount != 0)
+                {
+                    cashFlows.Add((list[i].Paid, (double)amount));
+                }
+
                 i++;
             }
         }
@@ -148,9 +159,16 @@ public class Security :
         {
             CollectDividendsThrough(trade.Posted);
 
-            commission += trade.Commission;
+            decimal costBasisBefore = basisMethod.CostBasis;
+            decimal realizedGainBefore = basisMethod.RealizedGain;
 
             basisMethod.Apply(trade);
+
+            commission += trade.Commission;
+
+            decimal cash = (basisMethod.RealizedGain - realizedGainBefore) - (basisMethod.CostBasis - costBasisBefore);
+
+            cashFlows.Add((trade.Posted, (double)(cash - trade.Commission)));
         }
 
         CollectDividendsThrough(posted);
@@ -158,6 +176,13 @@ public class Security :
         if (basisMethod.Quantity == 0 && commission == 0 && dividend == 0 && basisMethod.RealizedGain == 0)
         {
             return null;
+        }
+
+        decimal marketValue = basisMethod.Quantity * (price?.Close ?? 0);
+
+        if (marketValue != 0)
+        {
+            cashFlows.Add((posted, (double)marketValue));
         }
 
         return new Position(this)
@@ -169,6 +194,7 @@ public class Security :
             Commission = commission,
             Dividend = dividend,
             RealizedGain = basisMethod.RealizedGain,
+            Xirr = s_xirr.TryCalculate(cashFlows, out double rate) ? rate : 0
         };
     }
 

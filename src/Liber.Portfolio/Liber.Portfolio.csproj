@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Liber.Csv\Liber.Csv.csproj" />
+    <ProjectReference Include="..\Liber.Financial\Liber.Financial.csproj" />
     <ProjectReference Include="..\Liber\Liber.csproj" />
   </ItemGroup>
 
