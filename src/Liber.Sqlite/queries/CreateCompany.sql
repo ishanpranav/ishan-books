@@ -55,13 +55,15 @@ CREATE TABLE "Transaction" (
 );
 
 CREATE TABLE "Line" (
+    "Id"            INTEGER NOT NULL UNIQUE,
     "TransactionId" TEXT    NOT NULL,
     "AccountId"     TEXT    NOT NULL,
     "Balance"       INTEGER NOT NULL,
     "Description"   TEXT,
     "Reconciled"    TEXT,
     FOREIGN KEY("TransactionId") REFERENCES "Transaction"("Id"),
-    FOREIGN KEY("AccountId")     REFERENCES "Account"("Id")
+    FOREIGN KEY("AccountId")     REFERENCES "Account"("Id"),
+    PRIMARY KEY("Id" AUTOINCREMENT)
 );
 
 INSERT INTO "main"."Company" (

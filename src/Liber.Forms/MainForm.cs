@@ -17,12 +17,12 @@ using Liber.Forms.Accounts;
 using Liber.Forms.AccountViews;
 using Liber.Forms.Companies;
 using Liber.Forms.CompanyWriters;
+using Liber.Forms.Document;
 using Liber.Forms.Filters;
 using Liber.Forms.Forms;
 using Liber.Forms.Help;
 using Liber.Forms.Lines;
 using Liber.Forms.Properties;
-using Liber.Forms.RecentPaths;
 using Liber.Forms.Reports;
 using Liber.Forms.Reports.Gdi;
 using Liber.Forms.Reports.Html;
@@ -32,43 +32,96 @@ using Liber.Forms.TaskItems;
 using Liber.Forms.Transactions;
 using Liber.Forms.Writers;
 using Liber.Sqlite;
+using Liber.Sqlite.SqliteSerializers;
 using PdfSharp.Pdf;
 using PdfSharp.Pdf.IO;
 
 namespace Liber.Forms;
 
-internal partial class MainForm : Form
+internal partial class MainForm : Form, IDocumentEditor<Company>
 {
+    private const int LiberFilterIndex = 1;
+    private const int JsonFilterIndex = 2;
+    private const int SqliteFilterIndex = 3;
+    private const int CsvFilterIndex = 4;
+    private const int XmlFilterIndex = 5;
+    private const int IifFilterIndex = 6;
+    private const int GnuCashFilterIndex = 7;
+    private const int PdfFilterIndex = 8;
+
+    private static readonly SqliteCompanySerializer s_sqliteSerializer = new SqliteCompanySerializer();
+
     private readonly JsonCompanyWriter _jsonWriter = new JsonCompanyWriter(SerializationOptions.Json);
     private readonly XmlReportWriter _xmlWriter = new XmlReportWriter();
-
-    private bool _pendingClose;
-    private string? _path;
+    
     private ReportEngine _engine;
     private Company _company;
-    private RecentPathManager _recentPathManager = new RecentPathManager(nameof(Settings.Default.CompanyRecentPaths));
+    private DocumentModel<Company> _document;
     private AlphaVantageClient? _client;
-
-    public event EventHandler? Loaded;
 
     public MainForm()
     {
         InitializeComponent();
         SystemFeatures.Initialize(this);
-        SetCompany(new Company());
+        SetValue(new Company());
 
         Text = SystemFeatures.ApplicationName;
         _factory.Parent = this;
+        _document = new DocumentModel<Company>(this, nameof(Settings.Default.CompanyRecentPaths), new Dictionary<string, IEnumerable<string>>()
+        {
+            { Resources.LiberExtension, new string[] { "izbk" } },
+            { Resources.JsonExtension, new string[] { "json" } },
+            { Resources.SqliteExtension, new string[] { "db", "sqlite", "sqlite3", "db3", "s3db", "sl3" } },
+            { Resources.CsvExtension, new string[] { "csv" } },
+            { Resources.XmlExtension, new string[] { "xml" } },
+            { Resources.IifExtension, new string[] { "iif" } },
+            { Resources.GnuCashExtension, new string[] { "gnucash" } },
+            { Resources.PdfExtension, new string[] { "pdf" } }
+        });
     }
 
     public MainForm(string path) : this()
     {
-        _recentPathManager.Add(path);
+        _document.RecentPathManager.Add(path);
     }
+
+    ToolStripMenuItem IDocumentEditor<Company>.RecentPathsToolStripMenuItem
+    {
+        get
+        {
+            return recentPathsToolStripMenuItem;
+        }
+    }
+
+    ToolStripSeparator IDocumentEditor<Company>.RecentPathsToolStripSeparator
+    {
+        get
+        {
+            return recentPathsToolStripSeparator;
+        }
+    }
+
+    Company IDocumentEditor<Company>.Value
+    {
+        get
+        {
+            return _company;
+        }
+    }
+
+    string IDocumentEditor<Company>.DocumentName
+    {
+        get
+        {
+            return _company.DisplayName;
+        }
+    }
+
+    public event EventHandler? Loaded;
 
     [MemberNotNull(nameof(_engine))]
     [MemberNotNull(nameof(_company))]
-    private void SetCompany(Company value)
+    public void SetValue(Company value)
     {
         _engine = new ReportEngine(value);
         value.AccountRemoved += (_, e) => _factory.Kill(e.Id);
@@ -96,89 +149,22 @@ internal partial class MainForm : Form
     private async void OnLoad(object sender, EventArgs e)
     {
         aboutToolStripMenuItem.Text = string.Format(aboutToolStripMenuItem.Text ?? "{0}", SystemFeatures.ApplicationName);
-        exportCompanyJsonToolStripMenuItem.Tag = new CompanyWriter(FilterIndex.Json, _jsonWriter);
-        exportCompanyXmlToolStripMenuItem.Tag = new CompanyWriter(FilterIndex.Xml, _xmlWriter);
-        exportAccountsToolStripMenuItem.Tag = new CompanyWriter(FilterIndex.Csv, new GnuCashAccountWriter());
-        exportTransactionsToolStripMenuItem.Tag = new CompanyWriter(FilterIndex.Csv, new GnuCashTransactionWriter());
-        exportAccountsIifToolStripMenuItem.Tag = new CompanyWriter(FilterIndex.Iif, new IifAccountWriter());
+        exportCompanyJsonToolStripMenuItem.Tag = new CompanyWriter(JsonFilterIndex, _jsonWriter);
+        exportCompanyXmlToolStripMenuItem.Tag = new CompanyWriter(XmlFilterIndex, _xmlWriter);
+        exportAccountsToolStripMenuItem.Tag = new CompanyWriter(CsvFilterIndex, new GnuCashAccountWriter());
+        exportTransactionsToolStripMenuItem.Tag = new CompanyWriter(CsvFilterIndex, new GnuCashTransactionWriter());
+        exportAccountsIifToolStripMenuItem.Tag = new CompanyWriter(IifFilterIndex, new IifAccountWriter());
 
-        InitializeRecentPaths();
         InitializeReportEngine();
-        Loaded?.Invoke(sender: this, EventArgs.Empty);
 
-        if (!_recentPathManager.Empty)
+        if (!_document.RecentPathManager.Empty)
         {
-            await ImportAsync(_recentPathManager.Paths.First());
+            await ImportAsync(_document.RecentPathManager.Paths.First());
 
             _factory.RegisterEmbedded(Guid.NewGuid(), new ReportsForm(_engine, ReportsFormStyle.None));
         }
-    }
 
-    private void InitializeRecentPaths()
-    {
-        recentPathsToolStripMenuItem.Visible = false;
-        recentPathsToolStripSeparator.Visible = false;
-
-        if (_recentPathManager.Empty)
-        {
-            return;
-        }
-
-        recentPathsToolStripMenuItem.DropDownItems.Clear();
-
-        int i = 1;
-
-        foreach (string path in _recentPathManager.Paths)
-        {
-            if (!File.Exists(path))
-            {
-                continue;
-            }
-
-            ToolStripItem item = recentPathsToolStripMenuItem.DropDownItems.Add($"{i} - {path}");
-
-            item.Click += async (_, _) => await ImportAsync(path);
-            i++;
-
-            string? directoryName = Path.GetDirectoryName(path);
-
-            if (directoryName != null)
-            {
-                FileDialogCustomPlace customPlace = new FileDialogCustomPlace(directoryName);
-
-                _openFileDialog.CustomPlaces.Add(customPlace);
-                _saveFileDialog.CustomPlaces.Add(customPlace);
-            }
-        }
-
-        recentPathsToolStripMenuItem.Visible = true;
-        recentPathsToolStripSeparator.Visible = true;
-
-        //try
-        //{
-        //    JumpList list = JumpList.CreateJumpListForIndividualWindow(TaskbarManager.Instance.ApplicationId, Handle);
-        //    JumpListCustomCategory companiesCategory = new JumpListCustomCategory(Resources.CompaniesJumpListCustomCategory);
-
-        //    foreach (string path in _recentPathManager.Paths)
-        //    {
-        //        if (!File.Exists(path))
-        //        {
-        //            continue;
-        //        }
-
-        //        JumpListLink link = new JumpListLink(path, Path.GetFileName(path))
-        //        {
-        //            Arguments = "-1"
-        //        };
-
-        //        companiesCategory.AddJumpListItems(link);
-        //    }
-
-        //    list.AddCustomCategories(companiesCategory);
-        //    list.Refresh();
-        //}
-        //catch (UnauthorizedAccessException) { }
-        //catch (ObjectDisposedException) { }
+        Loaded?.Invoke(sender: this, EventArgs.Empty);
     }
 
     private void InitializeReportEngine()
@@ -303,155 +289,47 @@ internal partial class MainForm : Form
         _factory.Register(key, form);
     }
 
-    private void OnBinderToolStripMenuItemClick(object sender, EventArgs e)
+    private void OnNewBinderToolStripMenuItemClick(object sender, EventArgs e)
     {
         BinderForm form = new BinderForm(_engine, Array.Empty<IReportView>());
 
         _factory.Register(Guid.NewGuid(), form);
     }
 
-    private async void OnFormClosing(object sender, FormClosingEventArgs e)
-    {
-        if (_pendingClose)
-        {
-            return;
-        }
-
-        e.Cancel = true;
-
-        if (await TryCancelAsync())
-        {
-            return;
-        }
-
-        _pendingClose = true;
-
-        Close();
-    }
-
-    private void OnDragOver(object sender, DragEventArgs e)
-    {
-        if (e.Data is not null && e.Data.GetDataPresent(DataFormats.FileDrop))
-        {
-            e.Effect = DragDropEffects.Copy;
-        }
-        else
-        {
-            e.Effect = DragDropEffects.None;
-        }
-    }
-
-    private async void OnDragDrop(object sender, DragEventArgs e)
-    {
-        if (e.Data == null || e.Data.GetData(DataFormats.FileDrop) is not string[] paths || paths.Length == 0)
-        {
-            return;
-        }
-
-        if (await TryCancelAsync())
-        {
-            return;
-        }
-
-        await ImportAsync(paths[0]);
-    }
-
     private async void OnNewCompanyToolStripMenuItemClick(object sender, EventArgs e)
     {
-        if (await TryCancelAsync())
+        if (await _document.TryCancelAsync())
         {
             return;
         }
-
-        _path = null;
 
         using NewCompanyForm form = new NewCompanyForm();
 
         if (form.ShowDialog() == DialogResult.OK)
         {
-            SetCompany(form.Company);
+            SetValue(form.Company);
+
+            _document.Path = null;
         }
     }
 
     private void OnNewPortfolioToolStripMenuItemClick(object sender, EventArgs e)
     {
-        SecuritiesForm form = new SecuritiesForm(new Portfolio(), GetAlphaVantageClient());
+        PortfolioForm form = new PortfolioForm(new Portfolio(), GetAlphaVantageClient());
 
         _factory.Register(Guid.NewGuid(), form);
     }
 
-    private async Task<bool> TryCancelAsync()
-    {
-        switch (FormattedStrings.ShowCancelMessage(_company))
-        {
-            case DialogResult.No:
-                return false;
-
-            case DialogResult.Cancel:
-                return true;
-        }
-
-        return !await SaveAsync();
-    }
-
-    private async Task<bool> SaveAsAsync()
-    {
-        if (!TryGetSavePath(FilterIndex.Liber, out string? path))
-        {
-            return false;
-        }
-
-        await ExportAsync(path, _company);
-
-        return true;
-    }
-
-    private bool TryGetSavePath(FilterIndex filterIndex, [MaybeNullWhen(false)] out string result)
-    {
-        _saveFileDialog.FilterIndex = (int)filterIndex + (int)FilterIndex.Offset;
-        _saveFileDialog.FileName = _company.Name;
-
-        if (_saveFileDialog.ShowDialog() != DialogResult.OK)
-        {
-            result = null;
-
-            return false;
-        }
-
-        result = _saveFileDialog.FileName;
-
-        return true;
-    }
-
     private async void OnOpenCompanyToolStripMenuItemClick(object sender, EventArgs e)
     {
-        if (await TryCancelAsync() || !TryGetOpenPath(FilterIndex.AllSupportedFiles, out string? path))
-        {
-            return;
-        }
-
-        await ImportAsync(path);
+        await _document.OpenAsync();
     }
 
     private async void OnOpenPortfolioToolStripMenuItemClick(object sender, EventArgs e)
     {
-        SecuritiesForm form = new SecuritiesForm(new Portfolio(), GetAlphaVantageClient());
+        PortfolioForm form = new PortfolioForm(new Portfolio(), GetAlphaVantageClient());
 
-        //if (await form.OpenAsync())
-        //{
-        //    _factory.Register(Guid.NewGuid(), form);
-        //}
-        //else
-        //{
-        //    form.Close();
-        //}
-    }
-
-    private async void OnOpenBinderToolStripMenuItemClick(object sender, EventArgs e)
-    {
-        BinderForm form = new BinderForm(_engine, Array.Empty<IReportView>());
-
-        if (await form.OpenAsync())
+        if (await form.Document.OpenAsync(force: true))
         {
             _factory.Register(Guid.NewGuid(), form);
         }
@@ -461,139 +339,59 @@ internal partial class MainForm : Form
         }
     }
 
-    public bool TryGetOpenPath(FilterIndex filterIndex, [NotNullWhen(true)] out string? result)
+    private async void OnOpenBinderToolStripMenuItemClick(object sender, EventArgs e)
     {
-        _openFileDialog.FilterIndex = (int)filterIndex;
+        BinderForm form = new BinderForm(_engine, Array.Empty<IReportView>());
 
-        if (_openFileDialog.ShowDialog() != DialogResult.OK)
+        if (await form.Document.OpenAsync(force: true))
         {
-            result = null;
-
-            return false;
+            _factory.Register(Guid.NewGuid(), form);
         }
-
-        result = _openFileDialog.FileName;
-
-        return true;
-    }
-
-    public bool TryGetOpenPaths(FilterIndex filterIndex, [MaybeNullWhen(false)] out string[] result)
-    {
-        _openFileDialog.FilterIndex = (int)filterIndex;
-        _openFileDialog.Multiselect = true;
-
-        if (_openFileDialog.ShowDialog() != DialogResult.OK)
+        else
         {
-            result = null;
-
-            return false;
+            form.Close();
         }
-
-        result = _openFileDialog.FileNames;
-
-        Array.Sort(result);
-
-        return true;
-    }
-
-    private async Task ImportJsonCompanyAsync(string path)
-    {
-        await using FileStream input = File.OpenRead(path);
-
-        Company? company = await JsonSerializer.DeserializeAsync<Company>(input, SerializationOptions.Json);
-
-        if (company == null)
-        {
-            throw new JsonException();
-        }
-
-        SetCompany(company);
-    }
-
-    private async Task ImportSqliteCompanyAsync(string path)
-    {
-        if (await SqliteUtilities.CheckPasswordAsync(path, string.Empty))
-        {
-            SetCompany(await SqliteCompanySerializer.DeserializeAsync(path, string.Empty));
-
-            return;
-        }
-
-        DialogResult result;
-        string password;
-
-        do
-        {
-            using PasswordForm form = new PasswordForm();
-
-            if (form.ShowDialog() != DialogResult.OK)
-            {
-                return;
-            }
-
-            password = form.Password;
-
-            if (await SqliteUtilities.CheckPasswordAsync(path, password))
-            {
-                break;
-            }
-
-            result = MessageBox.Show(
-                Resources.IncorrectPasswordError,
-                Resources.ExceptionCaption,
-                MessageBoxButtons.AbortRetryIgnore,
-                MessageBoxIcon.Warning,
-                MessageBoxDefaultButton.Button2);
-
-            if (result == DialogResult.Abort)
-            {
-                return;
-            }
-        }
-        while (result == DialogResult.Retry);
-
-        SetCompany(await SqliteCompanySerializer.DeserializeAsync(path, password));
     }
 
     private async Task ImportGnuCashSqliteCompanyAsync(string path)
     {
         ImportRule[]? rules = JsonSerializer.Deserialize<ImportRule[]>(Settings.Default.ImportRules, SerializationOptions.Json);
 
-        SetCompany(await GnuCashSqliteSerializer.DeserializeAsync(path, rules ?? Enumerable.Empty<ImportRule>()));
+        SetValue(await GnuCashSqliteReader.DeserializeAsync(path, rules ?? Enumerable.Empty<ImportRule>()));
     }
 
-    private async Task ImportAsync(string path)
+    public Task<bool> ImportAsync(string path)
     {
-        await Program.AbortRetryIgnoreAsync(async () =>
+        return Program.AbortRetryIgnoreAsync(async () =>
         {
             bool canSave = true;
 
-            switch (FilterIndexExtensions.FromExtension(Path.GetExtension(path)))
+            switch (GetFilterIndex(Path.GetExtension(path)))
             {
-                case FilterIndex.Json:
-                    await ImportJsonCompanyAsync(path);
+                case JsonFilterIndex:
+                    await _document.ImportJsonAsync(path);
                     break;
 
-                case FilterIndex.GnuCashSqlite:
+                case GnuCashFilterIndex:
                     await ImportGnuCashSqliteCompanyAsync(path);
 
                     canSave = false;
                     break;
 
                 default:
-                    await ImportSqliteCompanyAsync(path);
+                    await _document.ImportSqliteAsync(path, s_sqliteSerializer);
                     break;
             }
 
-            _recentPathManager.Add(path);
+            _document.RecentPathManager.Add(path);
 
-            _path = canSave ? path : null;
+            _document.Path = canSave ? path : null;
         });
     }
 
     private async void OnSaveAsToolStripMenuItemClick(object sender, EventArgs e)
     {
-        await SaveAsAsync();
+        await _document.SaveAsAsync();
     }
 
     private async Task ExportCompanyAsync(string path, Company company, ICompanyWriter writer)
@@ -602,17 +400,17 @@ internal partial class MainForm : Form
 
         await writer.WriteAsync(output, company);
 
-        _path = path;
+        _document.Path = path;
     }
 
     private async Task ExportSqliteCompanyAsync(string path, Company company, IProgress progress)
     {
         await SqliteCompanySerializer.SerializeAsync(path, company, progress);
 
-        _path = path;
+        _document.Path = path;
     }
 
-    private async Task ExportAsync(string path, Company company)
+    public async Task ExportAsync(string path, Company company)
     {
         SavingForm form = new SavingForm();
         SavingProgress progress = new SavingProgress(form, company);
@@ -625,18 +423,18 @@ internal partial class MainForm : Form
 
             string extension = Path.GetExtension(path);
 
-            switch (FilterIndexExtensions.FromExtension(extension))
+            switch (GetFilterIndex(extension))
             {
-                case FilterIndex.Sqlite:
-                case FilterIndex.Liber:
+                case SqliteFilterIndex:
+                case LiberFilterIndex:
                     await ExportSqliteCompanyAsync(path, company, progress);
                     break;
 
-                case FilterIndex.Json:
+                case JsonFilterIndex:
                     await ExportCompanyAsync(path, company, _jsonWriter);
                     break;
 
-                case FilterIndex.Xml:
+                case XmlFilterIndex:
                     await ExportCompanyAsync(path, company, _xmlWriter);
                     break;
 
@@ -645,27 +443,15 @@ internal partial class MainForm : Form
                     break;
             }
 
-            _recentPathManager.Add(path);
+            _document.RecentPathManager.Add(path);
         });
 
         form.Close();
     }
 
-    private async Task<bool> SaveAsync()
-    {
-        if (_path == null)
-        {
-            return await SaveAsAsync();
-        }
-
-        await ExportAsync(_path, _company);
-
-        return true;
-    }
-
     private async void OnSaveToolStripMenuItemClick(object sender, EventArgs e)
     {
-        await SaveAsync();
+        await _document.SaveAsync();
     }
 
     private void OnEditToolStripMenuItemClick(object sender, EventArgs e)
@@ -748,8 +534,8 @@ internal partial class MainForm : Form
 
     private async void OnCombinePdfDocumentsToolStripMenuItemClick(object sender, EventArgs e)
     {
-        if (!TryGetOpenPaths(FilterIndex.Pdf, out string[]? inputPaths) ||
-            !TryGetSavePath(FilterIndex.Pdf, out string? outputPath))
+        if (!_document.TryGetOpenPaths(PdfFilterIndex, out string[]? inputPaths) ||
+            !_document.TryGetSavePath(PdfFilterIndex, out string? outputPath))
         {
             return;
         }
@@ -810,7 +596,7 @@ internal partial class MainForm : Form
 
     private async void OnImportAccountsToolStripMenuItemClick(object sender, EventArgs e)
     {
-        if (!TryGetOpenPath(FilterIndex.Csv, out string? path))
+        if (!_document.TryGetOpenPath(CsvFilterIndex, out string? path))
         {
             return;
         }
@@ -821,13 +607,13 @@ internal partial class MainForm : Form
 
             IReadOnlyCollection<GnuCashAccount> accounts = await CsvSerializer.DeserializeAsync<GnuCashAccount>(input);
 
-            _factory.Register(Guid.NewGuid(), new ImportAccountsForm(_company, _factory, _engine, accounts, _recentPathManager));
+            _factory.Register(Guid.NewGuid(), new ImportAccountsForm(_company, _factory, _engine, accounts, _document.RecentPathManager));
         });
     }
 
     private async void OnImportTransactionsToolStripMenuItemClick(object sender, EventArgs e)
     {
-        if (!TryGetOpenPath(FilterIndex.Csv, out string? path))
+        if (!_document.TryGetOpenPath(CsvFilterIndex, out string? path))
         {
             return;
         }
@@ -844,7 +630,7 @@ internal partial class MainForm : Form
 
     private async void OnImportTradesToolStripMenuItemClick(object sender, EventArgs e)
     {
-        if (!TryGetOpenPath(FilterIndex.Csv, out string? path))
+        if (!_document.TryGetOpenPath(CsvFilterIndex, out string? path))
         {
             return;
         }
@@ -857,8 +643,6 @@ internal partial class MainForm : Form
             Portfolio portfolio = new Portfolio();
 
             _factory.Register(Guid.NewGuid(), new ImportTradesForm(portfolio, _factory, trades, GetAlphaVantageClient()));
-
-            // tood: show portfolio
         });
     }
 
@@ -866,7 +650,7 @@ internal partial class MainForm : Form
     {
         CompanyWriter writer = (CompanyWriter)((ToolStripMenuItem)sender).Tag!;
 
-        if (!TryGetSavePath(writer.Index, out string? path))
+        if (!_document.TryGetSavePath(writer.FilterIndex, out string? path))
         {
             return;
         }
@@ -944,14 +728,9 @@ internal partial class MainForm : Form
         _factory.AutoRegister(() => new FormsForm(_factory));
     }
 
-    private void OnRecentPathManagerInvalidated(object sender, EventArgs e)
-    {
-        InitializeRecentPaths();
-    }
-
     private async void OnAnonymizeToolStripMenuItemClick(object sender, EventArgs e)
     {
-        if (!TryGetSavePath(FilterIndex.Liber, out string? path))
+        if (!_document.TryGetSavePath(LiberFilterIndex, out string? path))
         {
             return;
         }
@@ -964,38 +743,12 @@ internal partial class MainForm : Form
         await ExportAsync(path, clone);
     }
 
-    private void AutoRegisterSecuritiesForm(SecuritiesFormTabPage tabPage)
-    {
-        Guid key = typeof(SecuritiesForm).GUID;
-
-        if (_factory.TryActivate(key))
-        {
-            if (_factory.Forms[key] is SecuritiesForm form)
-            {
-                form.TabPage = tabPage;
-            }
-
-            return;
-        }
-
-        Portfolio portfolio = new Portfolio();
-
-        _factory.Register(key, new SecuritiesForm(portfolio, GetAlphaVantageClient())
-        {
-            TabPage = tabPage
-        });
-
-        // TODO: show portfolio
-    }
-
     private void OnTradesToolStripMenuItemClick(object sender, EventArgs e)
     {
-        AutoRegisterSecuritiesForm(SecuritiesFormTabPage.Trades);
     }
 
     private void OnSecuritiesToolStripMenuItem_Click(object sender, EventArgs e)
     {
-        AutoRegisterSecuritiesForm(SecuritiesFormTabPage.Securities);
     }
 
     private void OnAlphaVantageToolStripMenuItemClick(object sender, EventArgs e)
@@ -1092,5 +845,29 @@ internal partial class MainForm : Form
     private void OnExitToolStripMenuItemClick(object sender, EventArgs e)
     {
         Close();
+    }
+
+    private static int GetFilterIndex(string extension)
+    {
+        switch (extension.ToUpperInvariant())
+        {
+            case ".IZBK": return LiberFilterIndex;
+
+            case ".SQLITE":
+            case ".SQLITE3":
+            case ".DB":
+            case ".DB3":
+            case ".S3DB":
+            case ".SL3":
+                return SqliteFilterIndex;
+
+            case ".JSON": return JsonFilterIndex;
+            case ".XML": return XmlFilterIndex;
+            case ".GNUCASH": return GnuCashFilterIndex;
+            case ".CSV": return CsvFilterIndex;
+            case ".IIF": return IifFilterIndex;
+        }
+
+        return 0;
     }
 }

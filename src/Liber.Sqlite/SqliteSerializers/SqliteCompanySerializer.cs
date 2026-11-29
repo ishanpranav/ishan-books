@@ -8,9 +8,9 @@ using System.Data;
 using System.Threading.Tasks;
 using Microsoft.Data.Sqlite;
 
-namespace Liber.Sqlite;
+namespace Liber.Sqlite.SqliteSerializers;
 
-public static class SqliteCompanySerializer
+public sealed class SqliteCompanySerializer : ISqliteSerializer<Company>
 {
     public static async Task SerializeAsync(string path, Company value, IProgress progress)
     {
@@ -120,7 +120,7 @@ public static class SqliteCompanySerializer
         }
     }
 
-    public static async Task<Company> DeserializeAsync(string path, string password)
+    public async Task<Company> DeserializeAsync(string path, string password)
     {
         await using SqliteConnection connection = SqliteUtilities.CreateConnection(path, password);
 

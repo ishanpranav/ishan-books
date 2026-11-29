@@ -334,10 +334,10 @@ internal static class FormattedStrings
             MessageBoxDefaultButton.Button2);
     }
 
-    public static DialogResult ShowCancelMessage(Company company)
+    public static DialogResult ShowCancelMessage(string documentName)
     {
         return MessageBox.Show(
-            string.Format(GetString("CancelText{0}"), company.DisplayName),
+            string.Format(GetString("CancelText{0}"), documentName),
             Properties.Resources.CancelCaption,
             MessageBoxButtons.YesNoCancel,
             MessageBoxIcon.Warning);

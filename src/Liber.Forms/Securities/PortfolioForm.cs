@@ -1,30 +1,38 @@
-﻿// SecuritiesForm.cs
+﻿// PortfolioForm.cs
 // Copyright (c) 2023-2026 Ishan Pranav. All rights reserved.
 // Licensed under the MIT License.
 
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.IO;
+using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Liber.AlphaVantage;
 using Liber.AlphaVantage.AlphaVantageResponses;
+using Liber.Forms.Document;
 using Liber.Forms.Properties;
 using Liber.Forms.Saving;
+using Liber.Sqlite;
+using Liber.Sqlite.SqliteSerializers;
 
 namespace Liber.Forms.Securities;
 
-internal partial class SecuritiesForm : Form
+internal partial class PortfolioForm : Form, IDocumentEditor<Portfolio>
 {
-    private const int FilterOffset = 1;
-    private const int DbFilterIndex = 1;
+    private const int SqliteFilterIndex = 1;
     private const int JsonFilterIndex = 2;
+    private const int CsvFilterIndex = 3;
     private const int AssumedSize = 100;
 
-    private readonly Portfolio _portfolio;
+    private static readonly SqlitePortfolioSerializer s_sqliteSerializer = new SqlitePortfolioSerializer();
+
     private readonly AlphaVantageClient _client;
 
-    public SecuritiesForm(Portfolio portfolio, AlphaVantageClient client)
+    private Portfolio _portfolio;
+
+    public PortfolioForm(Portfolio value, AlphaVantageClient client)
     {
         InitializeComponent();
         SystemFeatures.Initialize(this);
@@ -43,8 +51,14 @@ internal partial class SecuritiesForm : Form
         closeColumn.DefaultCellStyle.Format = DecimalExtensions.Format;
         adjustedCloseColumn.DefaultCellStyle.Format = DecimalExtensions.Format;
         valueColumn.DefaultCellStyle.Format = DecimalExtensions.Format;
-        _portfolio = portfolio;
+        _portfolio = value;
         _client = client;
+        Document = new DocumentModel<Portfolio>(this, nameof(Settings.Default.PortfolioRecentPaths), new Dictionary<string, IEnumerable<string>>()
+        {
+            { Resources.JsonExtension, new string[] { "json" } },
+            { Resources.SqliteExtension, new string[] { "db", "sqlite", "sqlite3", "db3", "s3db", "sl3" } },
+            { Resources.CsvExtension, new string[] { "csv" } }
+        });
 
         // TODO: custom data grid view columns for enums: replace enum columns with drop downs
     }
@@ -60,6 +74,52 @@ internal partial class SecuritiesForm : Form
         {
             _tabControl.SelectedIndex = (int)value;
         }
+    }
+
+    public DocumentModel<Portfolio> Document { get; }
+
+    public Portfolio Value
+    {
+        get
+        {
+            return _portfolio;
+        }
+    }
+
+    ToolStripMenuItem IDocumentEditor<Portfolio>.RecentPathsToolStripMenuItem
+    {
+        get
+        {
+            return recentPathsToolStripMenuItem;
+        }
+    }
+
+    ToolStripSeparator IDocumentEditor<Portfolio>.RecentPathsToolStripSeparator
+    {
+        get
+        {
+            return recentPathsToolStripSeparator;
+        }
+    }
+
+    string IDocumentEditor<Portfolio>.DocumentName
+    {
+        get
+        {
+            return _portfolio.DisplayName;
+        }
+    }
+
+    public void SetValue(Portfolio value)
+    {
+        if (_portfolio != null)
+        {
+            _portfolio.NameChanged -= OnPortfolioNameChanged;
+        }
+
+        _portfolio = value;
+        nameToolStripTextBox.Text = _portfolio.DisplayName;
+        _portfolio.NameChanged += OnPortfolioNameChanged;
     }
 
     private void OnLoad(object sender, EventArgs e)
@@ -103,17 +163,130 @@ internal partial class SecuritiesForm : Form
         dividendDataGridView.AutoResizeColumns();
     }
 
+    private void OnPortfolioNameChanged(object? sender, EventArgs e)
+    {
+        nameToolStripTextBox.Text = _portfolio.DisplayName;
+    }
+
+    private void OnNameToolStripTextBoxTextChanged(object sender, EventArgs e)
+    {
+        string? name = nameToolStripTextBox.Text;
+
+        if (string.IsNullOrWhiteSpace(nameToolStripTextBox.Text))
+        {
+            name = null;
+        }
+
+        if (_portfolio.Name != name)
+        {
+            _portfolio.Name = name;
+        }
+    }
+
+    private async void OnNewToolStripMenuItemClick(object sender, EventArgs e)
+    {
+        if (!await Document.TryCancelAsync())
+        {
+            return;
+        }
+
+        SetValue(new Portfolio());
+
+        Document.Path = null;
+    }
+
+    private async void OnOpenToolStripMenuItemClick(object sender, EventArgs e)
+    {
+        await Document.OpenAsync();
+    }
+
+    private async void OnSaveToolStripMenuItemClick(object sender, EventArgs e)
+    {
+        await Document.SaveAsync();
+    }
+
+    private async void OnSaveAsToolStripMenuItemClick(object sender, EventArgs e)
+    {
+        await Document.SaveAsAsync();
+    }
+
+    public Task<bool> ImportAsync(string path)
+    {
+        return Program.AbortRetryIgnoreAsync(async () =>
+        {
+            switch (GetFilterIndex(Path.GetExtension(path)))
+            {
+                case JsonFilterIndex:
+                    await Document.ImportJsonAsync(path);
+                    break;
+
+                default:
+                    await Document.ImportSqliteAsync(path, s_sqliteSerializer);
+                    break;
+            }
+
+            Document.RecentPathManager.Add(path);
+
+            Document.Path = path;
+        });
+    }
+
+    public async Task ExportAsync(string path, Portfolio value)
+    {
+        SavingForm form = new SavingForm();
+        SavingProgress progress = new SavingProgress(form, _portfolio);
+
+        form.Show();
+
+        await Program.AbortRetryIgnoreAsync(async () =>
+        {
+            form.Progress = 0;
+
+            string extension = Path.GetExtension(path);
+
+            switch (GetFilterIndex(extension))
+            {
+                case SqliteFilterIndex:
+                    await ExportSqlitePortfolioAsync(path, _portfolio, progress);
+                    break;
+
+                case JsonFilterIndex:
+                    await ExportJsonPortfolioAsync(path, _portfolio);
+                    break;
+
+                default:
+                    FormattedStrings.ShowNotSupportedMessage(extension);
+                    break;
+            }
+
+            Document.RecentPathManager.Add(path);
+        });
+
+        form.Close();
+    }
+
+    private async Task ExportJsonPortfolioAsync(string path, Portfolio portfolio)
+    {
+        await using FileStream output = File.Create(path);
+
+        await JsonSerializer.SerializeAsync(output, portfolio, SerializationOptions.Json);
+
+        Document.Path = path;
+    }
+
+    private async Task ExportSqlitePortfolioAsync(string path, Portfolio portfolio, IProgress progress)
+    {
+        await SqlitePortfolioSerializer.SerializeAsync(path, portfolio, progress);
+
+        Document.Path = path;
+    }
+
     private void OnDataGridViewDataError(object sender, DataGridViewDataErrorEventArgs e)
     {
         if (e.Exception != null)
         {
             MessageBox.Show(e.Exception.Message, Resources.ExceptionCaption, MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
-    }
-
-    private void OnSaveButtonClick(object sender, EventArgs e)
-    {
-        CommitChanges();
     }
 
     private void CommitChanges()
@@ -164,7 +337,7 @@ internal partial class SecuritiesForm : Form
         //        }
         //        security = new Security(Guid.Empty, symbol, )
         //        {
-                    
+
         //        };
 
         //        _portfolio.AddSecurity();
@@ -231,15 +404,10 @@ internal partial class SecuritiesForm : Form
         //}
     }
 
-    private void OnCloseButtonClick(object sender, EventArgs e)
-    {
-        Close();
-    }
-
     private void SetRefreshButtonsEnabled(bool value)
     {
-        priceRefreshButton.Enabled = value;
-        dividendRefreshButton.Enabled = value;
+        refreshPricesToolStripMenuItem.Enabled = value;
+        refreshDividendsToolStripMenuItem.Enabled = value;
     }
 
     private async void OnPriceRefreshButtonClick(object sender, EventArgs e)
@@ -366,8 +534,22 @@ internal partial class SecuritiesForm : Form
         }
     }
 
-    private void newToolStripMenuItem_Click(object sender, EventArgs e)
+    private static int GetFilterIndex(string extension)
     {
+        switch (extension.ToUpperInvariant())
+        {
+            case ".SQLITE":
+            case ".SQLITE3":
+            case ".DB":
+            case ".DB3":
+            case ".S3DB":
+            case ".SL3":
+                return SqliteFilterIndex;
 
+            case ".JSON": return JsonFilterIndex;
+            case ".CSV": return CsvFilterIndex;
+        }
+
+        return 0;
     }
 }

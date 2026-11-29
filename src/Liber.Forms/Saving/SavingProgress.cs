@@ -21,7 +21,7 @@ internal sealed class SavingProgress : IProgress
     {
         _form = form;
 
-        form.MaxProgress = portfolio.Securities.Count;
+        form.MaxProgress = portfolio.Securities.Count + portfolio.Trades.Count;
     }
 
     public void Tick()

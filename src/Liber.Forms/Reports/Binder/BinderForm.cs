@@ -5,44 +5,46 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Liber.Forms.Accounts;
+using Liber.Forms.Document;
 using Liber.Forms.Properties;
-using Liber.Forms.RecentPaths;
 using Liber.Forms.Saving;
 
 namespace Liber.Forms.Reports;
 
-internal partial class BinderForm : Form
+internal partial class BinderForm : Form, IDocumentEditor<IEnumerable<IReportView>>
 {
-    private const int FilterOffset = 1;
     private const int JsonFilterIndex = 1;
     private const int PdfFilterIndex = 2;
 
     private readonly ReportEngine _engine;
     private readonly ReportWebView _webView = new ReportWebView();
-    private readonly RecentPathManager _recentPathManager = new RecentPathManager(nameof(Settings.Default.BinderRecentPaths));
 
-    private string? _path;
-
-    public BinderForm(ReportEngine engine, IEnumerable<IReportView> views)
+    public BinderForm(ReportEngine engine, IEnumerable<IReportView> value)
     {
         InitializeComponent();
         SystemFeatures.Initialize(this);
         Design.ApplyStyles(_contextMenu);
         Design.ApplyStyles(_customReportContextMenu);
         _listView.Initialize(engine);
-        _customReportListView.Initialize(engine, views);
+        _customReportListView.Initialize(engine, value);
 
         _engine = engine;
+        Document = new DocumentModel<IEnumerable<IReportView>>(this, nameof(Settings.Default.BinderRecentPaths), new Dictionary<string, IEnumerable<string>>()
+        {
+            { Resources.JsonExtension, new string[] { "json" } },
+            { Resources.PdfExtension, new string[] { "pdf" } }
+        });
     }
 
-    public IEnumerable<IReportView> Views
+    public DocumentModel<IEnumerable<IReportView>> Document { get; }
+
+    public IEnumerable<IReportView> Value
     {
         get
         {
@@ -53,41 +55,74 @@ internal partial class BinderForm : Form
         }
     }
 
+    ToolStripMenuItem IDocumentEditor<IEnumerable<IReportView>>.RecentPathsToolStripMenuItem
+    {
+        get
+        {
+            return recentPathsToolStripMenuItem;
+        }
+    }
+
+    ToolStripSeparator IDocumentEditor<IEnumerable<IReportView>>.RecentPathsToolStripSeparator
+    {
+        get
+        {
+            return recentPathsToolStripSeparator;
+        }
+    }
+
+    string IDocumentEditor<IEnumerable<IReportView>>.DocumentName
+    {
+        get
+        {
+            return string.Empty;
+        }
+    }
+
+    public void SetValue(IEnumerable<IReportView> value)
+    {
+        _customReportListView.BeginUpdate();
+        _customReportListView.Items.Clear();
+
+        try
+        {
+            foreach (IReport report in value)
+            {
+                _customReportListView.InsertReport(
+                    _customReportListView.Items.Count,
+                    _engine,
+                    Guid.NewGuid().ToString(),
+                    report.CreateView(_engine.Company));
+            }
+
+            _customReportListView.AutoResizeColumns();
+        }
+        finally
+        {
+            _customReportListView.EndUpdate();
+        }
+    }
+
     private async void OnLoad(object sender, EventArgs e)
     {
         await _webView.InitializeWebViewAsync();
 
-        if (_customReportListView.Items.Count == 0 && !_recentPathManager.Empty)
+        if (_customReportListView.Items.Count == 0 && !Document.RecentPathManager.Empty)
         {
-            await ImportAsync(_recentPathManager.Paths.First());
+            await ImportAsync(Document.RecentPathManager.Paths.First());
         }
     }
 
-    private void OnDragOver(object sender, DragEventArgs e)
+    public Task<bool> ImportAsync(string path)
     {
-        if (e.Data is not null && e.Data.GetDataPresent(DataFormats.FileDrop))
+        return Program.AbortRetryIgnoreAsync(async () =>
         {
-            e.Effect = DragDropEffects.Copy;
-        }
-        else
-        {
-            e.Effect = DragDropEffects.None;
-        }
-    }
+            await Document.ImportJsonAsync(path);
 
-    private async void OnDragDrop(object sender, DragEventArgs e)
-    {
-        if (e.Data == null || e.Data.GetData(DataFormats.FileDrop) is not string[] paths || paths.Length == 0)
-        {
-            return;
-        }
+            Document.Path = path;
 
-        if (await TryCancelAsync())
-        {
-            return;
-        }
-
-        await ImportAsync(paths[0]);
+            Document.RecentPathManager.Add(path);
+        });
     }
 
     private void OnAddToolStripMenuItemClick(object sender, EventArgs e)
@@ -223,75 +258,19 @@ internal partial class BinderForm : Form
         }
     }
 
-    private async Task<bool> TryCancelAsync()
-    {
-        //switch (FormattedStrings.ShowCancelMessage(_company))
-        //{
-        //    case DialogResult.No:
-        //        return false;
-
-        //    case DialogResult.Cancel:
-        //        return true;
-        //}
-
-        //return !await SaveAsync();
-
-        return false;
-    }
-
     private async void OnNewToolStripMenuItemClick(object sender, EventArgs e)
     {
-        if (await TryCancelAsync())
+        if (await Document.TryCancelAsync())
         {
             return;
         }
 
         _customReportListView.Items.Clear();
 
-        _path = null;
+        Document.Path = null;
     }
 
-    private async Task ImportAsync(string path)
-    {
-        await Program.AbortRetryIgnoreAsync(async () =>
-        {
-            await using FileStream input = File.OpenRead(path);
-
-            IReport[]? reports = await JsonSerializer.DeserializeAsync<IReport[]>(input, SerializationOptions.Json);
-
-            if (reports == null)
-            {
-                throw new JsonException();
-            }
-
-            _customReportListView.BeginUpdate();
-            _customReportListView.Items.Clear();
-
-            try
-            {
-                foreach (IReport report in reports)
-                {
-                    _customReportListView.InsertReport(
-                        _customReportListView.Items.Count,
-                        _engine,
-                        Guid.NewGuid().ToString(),
-                        report.CreateView(_engine.Company));
-                }
-
-                _customReportListView.AutoResizeColumns();
-            }
-            finally
-            {
-                _customReportListView.EndUpdate();
-            }
-
-            _path = path;
-
-            _recentPathManager.Add(path);
-        });
-    }
-
-    private async Task ExportAsync(string path)
+    public async Task ExportAsync(string path, IEnumerable<IReportView> reports)
     {
         SavingForm form = new SavingForm();
 
@@ -303,25 +282,19 @@ internal partial class BinderForm : Form
 
             string extension = Path.GetExtension(path);
 
-            switch (FilterIndexExtensions.FromExtension(extension))
+            switch (GetFilterIndex(extension))
             {
-                case FilterIndex.Json:
+                case JsonFilterIndex:
                     {
                         await using FileStream output = File.Create(path);
-                        IReport[] reports = new IReport[_customReportListView.Items.Count];
-
-                        for (int i = 0; i < _customReportListView.Items.Count; i++)
-                        {
-                            reports[i] = ((IReportView)_customReportListView.Items[i].Tag!).Properties;
-                        }
 
                         await JsonSerializer.SerializeAsync(output, reports, SerializationOptions.Json);
 
-                        _path = path;
+                        Document.Path = path;
                     }
                     break;
 
-                case FilterIndex.Pdf:
+                case PdfFilterIndex:
                     {
                         Print(path);
                     }
@@ -332,103 +305,30 @@ internal partial class BinderForm : Form
                     break;
             }
 
-            _recentPathManager.Add(path);
+            Document.RecentPathManager.Add(path);
         });
 
         form.Close();
     }
 
-    private async Task<bool> SaveAsAsync()
-    {
-        if (!TryGetSavePath(JsonFilterIndex, out string? path))
-        {
-            return false;
-        }
-
-        await ExportAsync(path);
-
-        return true;
-    }
-
-    private async Task<bool> SaveAsync()
-    {
-        if (_path == null)
-        {
-            return await SaveAsAsync();
-        }
-
-        await ExportAsync(_path);
-
-        return true;
-    }
-
-    private bool TryGetSavePath(int filterIndex, [MaybeNullWhen(false)] out string result)
-    {
-        _saveFileDialog.FilterIndex = filterIndex;
-
-        if (_saveFileDialog.ShowDialog() != DialogResult.OK)
-        {
-            result = null;
-
-            return false;
-        }
-
-        result = _saveFileDialog.FileName;
-
-        return true;
-    }
-
-    public async Task<bool> OpenAsync()
-    {
-        if (TryGetOpenPath(JsonFilterIndex, out string? path))
-        {
-            await ImportAsync(path);
-
-            return true;
-        }
-
-        return false;
-    }
-
     private async void OnOpenToolStripMenuItemClick(object sender, EventArgs e)
     {
-        if (await TryCancelAsync() || !TryGetOpenPath(JsonFilterIndex, out string? path))
-        {
-            return;
-        }
-
-        await ImportAsync(path);
-    }
-
-    private bool TryGetOpenPath(int filterIndex, [NotNullWhen(true)] out string? result)
-    {
-        _openFileDialog.FilterIndex = filterIndex + FilterOffset;
-
-        if (_openFileDialog.ShowDialog() != DialogResult.OK)
-        {
-            result = null;
-
-            return false;
-        }
-
-        result = _openFileDialog.FileName;
-
-        return true;
+        await Document.OpenAsync();
     }
 
     private async void OnSaveAsToolStripMenuItemClick(object sender, EventArgs e)
     {
-        await SaveAsAsync();
+        await Document.SaveAsAsync();
     }
 
     private async void OnSaveToolStripMenuItemClick(object sender, EventArgs e)
     {
-        await SaveAsync();
+        await Document.SaveAsync();
     }
 
     private void OnPrintToolStripMenuItemClick(object sender, EventArgs e)
     {
-        if (TryGetSavePath(PdfFilterIndex, out string? path))
+        if (Document.TryGetSavePath(PdfFilterIndex, out string? path))
         {
             Print(path);
         }
@@ -436,7 +336,7 @@ internal partial class BinderForm : Form
 
     private void Print(string path)
     {
-        Queue<IReportView> queue = new Queue<IReportView>(Views);
+        Queue<IReportView> queue = new Queue<IReportView>(Value);
         SavingForm savingForm = new SavingForm()
         {
             MaxProgress = queue.Count
@@ -491,5 +391,16 @@ internal partial class BinderForm : Form
         }
 
         base.Dispose(disposing);
+    }
+
+    private static int GetFilterIndex(string extension)
+    {
+        switch (extension.ToUpperInvariant())
+        {
+            case ".JSON": return JsonFilterIndex;
+            case ".PDF": return PdfFilterIndex;
+        }
+
+        return 0;
     }
 }

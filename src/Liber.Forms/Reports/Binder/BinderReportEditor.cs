@@ -25,7 +25,7 @@ internal class BinderReportEditor : UITypeEditor
 
             service.ShowDialog(form);
 
-            return new Binder(report.Engine, new List<IReportView>(form.Views));
+            return new Binder(report.Engine, new List<IReportView>(form.Value));
         }
 
         return value;

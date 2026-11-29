@@ -47,6 +47,8 @@ partial class BinderForm
         saveAsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
         toolStripSeparator9 = new System.Windows.Forms.ToolStripSeparator();
         printToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+        recentPathsToolStripSeparator = new System.Windows.Forms.ToolStripSeparator();
+        recentPathsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
         toolStripDropDownButton1 = new System.Windows.Forms.ToolStripDropDownButton();
         addToolStripMenuItem1 = new System.Windows.Forms.ToolStripMenuItem();
         toolStripSeparator4 = new System.Windows.Forms.ToolStripSeparator();
@@ -73,8 +75,6 @@ partial class BinderForm
         toolStripSeparator8 = new System.Windows.Forms.ToolStripSeparator();
         toolStripButton6 = new System.Windows.Forms.ToolStripButton();
         toolStripButton7 = new System.Windows.Forms.ToolStripButton();
-        _openFileDialog = new System.Windows.Forms.OpenFileDialog();
-        _saveFileDialog = new System.Windows.Forms.SaveFileDialog();
         _customReportContextMenu.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)splitContainer1).BeginInit();
         splitContainer1.Panel1.SuspendLayout();
@@ -221,7 +221,7 @@ partial class BinderForm
         // toolStripDropDownButton2
         // 
         toolStripDropDownButton2.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
-        toolStripDropDownButton2.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { newToolStripMenuItem, openToolStripMenuItem, toolStripSeparator, saveToolStripMenuItem, saveAsToolStripMenuItem, toolStripSeparator9, printToolStripMenuItem });
+        toolStripDropDownButton2.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { newToolStripMenuItem, openToolStripMenuItem, toolStripSeparator, saveToolStripMenuItem, saveAsToolStripMenuItem, toolStripSeparator9, printToolStripMenuItem, recentPathsToolStripSeparator, recentPathsToolStripMenuItem });
         resources.ApplyResources(toolStripDropDownButton2, "toolStripDropDownButton2");
         toolStripDropDownButton2.Name = "toolStripDropDownButton2";
         // 
@@ -269,6 +269,16 @@ partial class BinderForm
         printToolStripMenuItem.Name = "printToolStripMenuItem";
         resources.ApplyResources(printToolStripMenuItem, "printToolStripMenuItem");
         printToolStripMenuItem.Click += OnPrintToolStripMenuItemClick;
+        // 
+        // recentPathsToolStripSeparator
+        // 
+        recentPathsToolStripSeparator.Name = "recentPathsToolStripSeparator";
+        resources.ApplyResources(recentPathsToolStripSeparator, "recentPathsToolStripSeparator");
+        // 
+        // recentPathsToolStripMenuItem
+        // 
+        recentPathsToolStripMenuItem.Name = "recentPathsToolStripMenuItem";
+        resources.ApplyResources(recentPathsToolStripMenuItem, "recentPathsToolStripMenuItem");
         // 
         // toolStripDropDownButton1
         // 
@@ -453,23 +463,6 @@ partial class BinderForm
         resources.ApplyResources(toolStripButton7, "toolStripButton7");
         toolStripButton7.Click += OnMoveDownButtonClick;
         // 
-        // _openFileDialog
-        // 
-        _openFileDialog.DefaultExt = "shbk";
-        resources.ApplyResources(_openFileDialog, "_openFileDialog");
-        _openFileDialog.RestoreDirectory = true;
-        _openFileDialog.Tag = "";
-        // 
-        // _saveFileDialog
-        // 
-        _saveFileDialog.DefaultExt = "shbk";
-        resources.ApplyResources(_saveFileDialog, "_saveFileDialog");
-        _saveFileDialog.RestoreDirectory = true;
-        // 
-        // _recentPathManager
-        // 
-        _recentPathManager.MaxPaths = 1;
-        // 
         // BinderForm
         // 
         resources.ApplyResources(this, "$this");
@@ -543,10 +536,10 @@ partial class BinderForm
     private System.Windows.Forms.ToolStripButton toolStripButton3;
     private System.Windows.Forms.ToolStripButton addToolStripButton;
     private System.Windows.Forms.ToolStripSeparator toolStripSeparator7;
-    private System.Windows.Forms.OpenFileDialog _openFileDialog;
-    private System.Windows.Forms.SaveFileDialog _saveFileDialog;
     private System.Windows.Forms.ToolStripButton printToolStripButton;
     private System.Windows.Forms.ToolStripSeparator toolStripSeparator9;
     private System.Windows.Forms.ToolStripMenuItem printToolStripMenuItem;
     private System.Windows.Forms.ToolStripButton saveAsToolStripButton;
+    private System.Windows.Forms.ToolStripSeparator recentPathsToolStripSeparator;
+    private System.Windows.Forms.ToolStripMenuItem recentPathsToolStripMenuItem;
 }

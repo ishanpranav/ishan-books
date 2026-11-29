@@ -378,6 +378,21 @@
   <data name="printToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Print</value>
   </data>
+  <data name="recentPathsToolStripSeparator.Size" type="System.Drawing.Size, System.Drawing">
+    <value>143, 6</value>
+  </data>
+  <data name="recentPathsToolStripSeparator.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="recentPathsToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
+    <value>146, 22</value>
+  </data>
+  <data name="recentPathsToolStripMenuItem.Text" xml:space="preserve">
+    <value>Recent Paths</value>
+  </data>
+  <data name="recentPathsToolStripMenuItem.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
   <data name="toolStripDropDownButton2.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
         iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8
@@ -618,21 +633,6 @@
   <data name="&gt;&gt;toolStrip1.ZOrder" xml:space="preserve">
     <value>4</value>
   </data>
-  <metadata name="_openFileDialog.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
-    <value>352, 17</value>
-  </metadata>
-  <data name="_openFileDialog.Filter" xml:space="preserve">
-    <value>All Files (*.*)|*.*|JavaScript Object Notation (*.json)|*.json</value>
-  </data>
-  <metadata name="_saveFileDialog.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
-    <value>605, 17</value>
-  </metadata>
-  <data name="_saveFileDialog.Filter" xml:space="preserve">
-    <value>JavaScript Object Notation (*.json)|*.json|PDF Document (*.pdf)|*.pdf</value>
-  </data>
-  <metadata name="_recentPathManager.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
-    <value>17, 34</value>
-  </metadata>
   <metadata name="$this.Localizable" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
     <value>True</value>
   </metadata>
@@ -763,6 +763,18 @@
     <value>printToolStripMenuItem</value>
   </data>
   <data name="&gt;&gt;printToolStripMenuItem.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;recentPathsToolStripSeparator.Name" xml:space="preserve">
+    <value>recentPathsToolStripSeparator</value>
+  </data>
+  <data name="&gt;&gt;recentPathsToolStripSeparator.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripSeparator, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;recentPathsToolStripMenuItem.Name" xml:space="preserve">
+    <value>recentPathsToolStripMenuItem</value>
+  </data>
+  <data name="&gt;&gt;recentPathsToolStripMenuItem.Type" xml:space="preserve">
     <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </data>
   <data name="&gt;&gt;toolStripDropDownButton1.Name" xml:space="preserve">
@@ -914,24 +926,6 @@
   </data>
   <data name="&gt;&gt;toolStripButton7.Type" xml:space="preserve">
     <value>System.Windows.Forms.ToolStripButton, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
-  <data name="&gt;&gt;_openFileDialog.Name" xml:space="preserve">
-    <value>_openFileDialog</value>
-  </data>
-  <data name="&gt;&gt;_openFileDialog.Type" xml:space="preserve">
-    <value>System.Windows.Forms.OpenFileDialog, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
-  <data name="&gt;&gt;_saveFileDialog.Name" xml:space="preserve">
-    <value>_saveFileDialog</value>
-  </data>
-  <data name="&gt;&gt;_saveFileDialog.Type" xml:space="preserve">
-    <value>System.Windows.Forms.SaveFileDialog, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
-  <data name="&gt;&gt;_recentPathManager.Name" xml:space="preserve">
-    <value>_recentPathManager</value>
-  </data>
-  <data name="&gt;&gt;_recentPathManager.Type" xml:space="preserve">
-    <value>Liber.Forms.RecentPaths.RecentPathManager, Liber.Forms, Culture=neutral, PublicKeyToken=null</value>
   </data>
   <data name="&gt;&gt;$this.Name" xml:space="preserve">
     <value>BinderForm</value>

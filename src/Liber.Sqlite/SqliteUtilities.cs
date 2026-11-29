@@ -44,7 +44,7 @@ public static class SqliteUtilities
 
             await using (SqliteCommand command = connection.CreateCommand())
             {
-                command.CommandText = Queries.SelectCompany;
+                command.CommandText = Queries.CheckPassword;
 
                 await using (SqliteDataReader reader = await command.ExecuteReaderAsync(CommandBehavior.SingleRow))
                 {

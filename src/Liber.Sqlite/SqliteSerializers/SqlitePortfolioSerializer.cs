@@ -5,14 +5,12 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
-using System.Data.Common;
 using System.Threading.Tasks;
-using System.Transactions;
 using Microsoft.Data.Sqlite;
 
-namespace Liber.Sqlite;
+namespace Liber.Sqlite.SqliteSerializers;
 
-public static class SqlitePortfolioSerializer
+public sealed class SqlitePortfolioSerializer : ISqliteSerializer<Portfolio>
 {
     public static async Task SerializeAsync(string path, Portfolio value, IProgress progress)
     {
@@ -54,8 +52,6 @@ public static class SqlitePortfolioSerializer
                     await command.ExecuteNonQueryAsync();
                 }
 
-                progress.Tick();
-
                 foreach (Price price in security.Prices)
                 {
                     await using (SqliteCommand command = connection.CreateCommand())
@@ -87,6 +83,8 @@ public static class SqlitePortfolioSerializer
                         await command.ExecuteNonQueryAsync();
                     }
                 }
+
+                progress.Tick();
             }
 
             await dbTransaction.CommitAsync();
@@ -108,6 +106,8 @@ public static class SqlitePortfolioSerializer
 
                 await command.ExecuteNonQueryAsync();
             }
+
+            progress.Tick();
         }
 
         await using (SqliteCommand command = connection.CreateCommand())
@@ -149,7 +149,7 @@ public static class SqlitePortfolioSerializer
         return true;
     }
 
-    public static async Task<Portfolio> DeserializeAsync(string path, string password)
+    public async Task<Portfolio> DeserializeAsync(string path, string password)
     {
         await using SqliteConnection connection = SqliteUtilities.CreateConnection(path, password);
 

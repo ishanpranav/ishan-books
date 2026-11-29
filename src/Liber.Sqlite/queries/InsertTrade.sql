@@ -11,6 +11,7 @@ INSERT INTO "main"."Trade" (
     "Cost",
     "Commission"
 ) VALUES (
+    @id,
     @securityId,    
     @posted,
     @type,

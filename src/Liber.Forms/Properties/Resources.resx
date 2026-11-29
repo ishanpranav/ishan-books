@@ -120,6 +120,12 @@
   <data name="Account" xml:space="preserve">
     <value>account</value>
   </data>
+  <data name="AllExtensions" xml:space="preserve">
+    <value>All Files</value>
+  </data>
+  <data name="AllSupportedExtensions" xml:space="preserve">
+    <value>All Supported  Files</value>
+  </data>
   <data name="ApiError" xml:space="preserve">
     <value>Offline.</value>
   </data>
@@ -134,6 +140,9 @@
   </data>
   <data name="Credit" xml:space="preserve">
     <value>credit</value>
+  </data>
+  <data name="CsvExtension" xml:space="preserve">
+    <value>Comma-delimited</value>
   </data>
   <data name="Debit" xml:space="preserve">
     <value>debit</value>
@@ -150,9 +159,15 @@
   <data name="ExceptionCaption" xml:space="preserve">
     <value>Error</value>
   </data>
+  <data name="GnuCashExtension" xml:space="preserve">
+    <value>GnuCash Financial Data</value>
+  </data>
   <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
   <data name="Icon" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\favicon.ico;System.Drawing.Icon, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="IifExtension" xml:space="preserve">
+    <value>Intuit Interchange Format</value>
   </data>
   <data name="ImbalanceError" xml:space="preserve">
     <value>The transaction does not balance. Please ensure that total amount entered in the debit column is equal to the total amount entered in the credit column.</value>
@@ -162,6 +177,12 @@
   </data>
   <data name="InvalidAccountError" xml:space="preserve">
     <value>Please select a valid account.</value>
+  </data>
+  <data name="JsonExtension" xml:space="preserve">
+    <value>JavaScript Object Notation</value>
+  </data>
+  <data name="LiberExtension" xml:space="preserve">
+    <value>IshanBooks Company File</value>
   </data>
   <data name="Lines" xml:space="preserve">
     <value>line item</value>
@@ -175,11 +196,17 @@
   <data name="OK" xml:space="preserve">
     <value>OK.</value>
   </data>
+  <data name="PdfExtension" xml:space="preserve">
+    <value>PDF Document</value>
+  </data>
   <data name="PdfGenericTitle" xml:space="preserve">
     <value>Linked Document</value>
   </data>
   <data name="Posted" xml:space="preserve">
     <value>Date</value>
+  </data>
+  <data name="SqliteExtension" xml:space="preserve">
+    <value>SQLite3 Database</value>
   </data>
   <data name="TaskItems" xml:space="preserve">
     <value>tasks</value>
@@ -189,5 +216,8 @@
   </data>
   <data name="UnreconcileText" xml:space="preserve">
     <value>There is no previous reconciliation to undo.</value>
+  </data>
+  <data name="XmlExtension" xml:space="preserve">
+    <value>XML Document</value>
   </data>
 </root>

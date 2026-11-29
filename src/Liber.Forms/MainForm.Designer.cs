@@ -140,8 +140,6 @@ partial class MainForm
         reportsToolStripButton = new System.Windows.Forms.ToolStripButton();
         toolStripSeparator15 = new System.Windows.Forms.ToolStripSeparator();
         taskItemsToolStripButton = new System.Windows.Forms.ToolStripButton();
-        _openFileDialog = new System.Windows.Forms.OpenFileDialog();
-        _saveFileDialog = new System.Windows.Forms.SaveFileDialog();
         _factory = new FormFactory(components);
         _menuStrip.SuspendLayout();
         _toolStrip.SuspendLayout();
@@ -187,7 +185,7 @@ partial class MainForm
         // 
         newBinderToolStripMenuItem.Name = "newBinderToolStripMenuItem";
         resources.ApplyResources(newBinderToolStripMenuItem, "newBinderToolStripMenuItem");
-        newBinderToolStripMenuItem.Click += OnBinderToolStripMenuItemClick;
+        newBinderToolStripMenuItem.Click += OnNewBinderToolStripMenuItemClick;
         // 
         // openToolStripMenuItem
         // 
@@ -552,7 +550,7 @@ partial class MainForm
         binderToolStripMenuItem.Image = VisualStudioImageLibrary.ReportDesign;
         binderToolStripMenuItem.Name = "binderToolStripMenuItem";
         resources.ApplyResources(binderToolStripMenuItem, "binderToolStripMenuItem");
-        binderToolStripMenuItem.Click += OnBinderToolStripMenuItemClick;
+        binderToolStripMenuItem.Click += OnNewBinderToolStripMenuItemClick;
         // 
         // portfolioToolStripMenuItem
         // 
@@ -698,7 +696,7 @@ partial class MainForm
         // 
         newCustomReportToolStripMenuItem.Name = "newCustomReportToolStripMenuItem";
         resources.ApplyResources(newCustomReportToolStripMenuItem, "newCustomReportToolStripMenuItem");
-        newCustomReportToolStripMenuItem.Click += OnBinderToolStripMenuItemClick;
+        newCustomReportToolStripMenuItem.Click += OnNewBinderToolStripMenuItemClick;
         // 
         // openToolStripSplitButton
         // 
@@ -809,20 +807,6 @@ partial class MainForm
         taskItemsToolStripButton.Name = "taskItemsToolStripButton";
         taskItemsToolStripButton.Click += OnTaskItemsToolStripMenuItemClick;
         // 
-        // _openFileDialog
-        // 
-        _openFileDialog.DefaultExt = "izbk";
-        resources.ApplyResources(_openFileDialog, "_openFileDialog");
-        _openFileDialog.RestoreDirectory = true;
-        _openFileDialog.Tag = "";
-        // 
-        // _saveFileDialog
-        // 
-        _saveFileDialog.DefaultExt = "shbk";
-        resources.ApplyResources(_saveFileDialog, "_saveFileDialog");
-        _saveFileDialog.FilterIndex = 3;
-        _saveFileDialog.RestoreDirectory = true;
-        // 
         // _factory
         // 
         _factory.Invalidated += OnFactoryInvalidated;
@@ -838,10 +822,7 @@ partial class MainForm
         MainMenuStrip = _menuStrip;
         Name = "MainForm";
         WindowState = System.Windows.Forms.FormWindowState.Maximized;
-        FormClosing += OnFormClosing;
         Load += OnLoad;
-        DragDrop += OnDragDrop;
-        DragOver += OnDragOver;
         _menuStrip.ResumeLayout(false);
         _menuStrip.PerformLayout();
         _toolStrip.ResumeLayout(false);
@@ -866,8 +847,6 @@ partial class MainForm
     private System.Windows.Forms.ToolStrip _toolStrip;
     private System.Windows.Forms.ToolStripButton saveToolStripButton;
     private System.Windows.Forms.ToolStripSeparator toolStripSeparator6;
-    private System.Windows.Forms.OpenFileDialog _openFileDialog;
-    private System.Windows.Forms.SaveFileDialog _saveFileDialog;
     private System.Windows.Forms.ToolStripSeparator toolStripSeparator8;
     private System.Windows.Forms.ToolStripMenuItem recentPathsToolStripMenuItem;
     private FormFactory _factory;
@@ -935,15 +914,8 @@ partial class MainForm
     private System.Windows.Forms.ToolStripButton saveAsToolStripButton;
     private System.Windows.Forms.ToolStripSeparator toolStripSeparator20;
     private System.Windows.Forms.ToolStripMenuItem importTradesToolStripMenuItem;
-    private System.Windows.Forms.ToolStripMenuItem portfolioToolStripMenuItem;
-    private System.Windows.Forms.ToolStripMenuItem tradesToolStripMenuItem;
-    private System.Windows.Forms.ToolStripMenuItem securitiesToolStripMenuItem;
     private System.Windows.Forms.ToolStripMenuItem aPISettingsToolStripMenuItem;
     private System.Windows.Forms.ToolStripMenuItem alphaVantageToolStripMenuItem;
-    private System.Windows.Forms.ToolStripSeparator toolStripSeparator21;
-    private System.Windows.Forms.ToolStripMenuItem alphaVantageSettingsToolStripMenuItem;
-    private System.Windows.Forms.ToolStripSeparator toolStripSeparator22;
-    private System.Windows.Forms.ToolStripMenuItem portfolioDashboardReportToolStripMenuItem;
     private System.Windows.Forms.ToolStripMenuItem newCompanyToolStripMenuItem;
     private System.Windows.Forms.ToolStripMenuItem newPortfolioToolStripMenuItem;
     private System.Windows.Forms.ToolStripMenuItem newBinderToolStripMenuItem;
@@ -962,4 +934,11 @@ partial class MainForm
     private System.Windows.Forms.ToolStripMenuItem openPortfolioToolStripMenuItem1;
     private System.Windows.Forms.ToolStripMenuItem openCustomReportToolStripMenuItem;
     private System.Windows.Forms.ToolStripMenuItem openCompanyToolStripMenuItem;
+    private System.Windows.Forms.ToolStripMenuItem portfolioToolStripMenuItem;
+    private System.Windows.Forms.ToolStripMenuItem tradesToolStripMenuItem;
+    private System.Windows.Forms.ToolStripMenuItem securitiesToolStripMenuItem;
+    private System.Windows.Forms.ToolStripSeparator toolStripSeparator21;
+    private System.Windows.Forms.ToolStripMenuItem alphaVantageSettingsToolStripMenuItem;
+    private System.Windows.Forms.ToolStripSeparator toolStripSeparator22;
+    private System.Windows.Forms.ToolStripMenuItem portfolioDashboardReportToolStripMenuItem;
 }

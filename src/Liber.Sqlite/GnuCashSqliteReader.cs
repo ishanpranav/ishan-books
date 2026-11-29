@@ -14,7 +14,7 @@ using Microsoft.Data.Sqlite;
 
 namespace Liber.Sqlite;
 
-public static class GnuCashSqliteSerializer
+public static class GnuCashSqliteReader
 {
     private static async Task<CompanyType> GetCompanyTypeAsync(DbDataReader reader, int ordinal)
     {

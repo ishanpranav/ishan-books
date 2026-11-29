@@ -34,7 +34,7 @@ internal partial class ImportTradesForm : ImportForm
 
     protected override void CommitChanges()
     {
-        _factory.Kill(typeof(SecuritiesForm).GUID);
+        _factory.Kill(typeof(PortfolioForm).GUID);
 
         foreach (YahooFinanceTrade trade in _trades)
         {
@@ -52,7 +52,7 @@ internal partial class ImportTradesForm : ImportForm
             });
         }
 
-        _factory.Register(typeof(SecuritiesForm).GUID, new SecuritiesForm(_portfolio, _client)
+        _factory.Register(typeof(PortfolioForm).GUID, new PortfolioForm(_portfolio, _client)
         {
             TabPage = SecuritiesFormTabPage.Trades
         });

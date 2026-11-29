@@ -76,7 +76,7 @@ internal static class Program
         }
     }
 
-    public static async Task AbortRetryIgnoreAsync(Func<Task> action)
+    public static async Task<bool> AbortRetryIgnoreAsync(Func<Task> action)
     {
         DialogResult result;
 
@@ -86,7 +86,7 @@ internal static class Program
             {
                 await action();
 
-                result = DialogResult.OK;
+                return true;
             }
             catch (Exception exception)
             {
@@ -94,5 +94,7 @@ internal static class Program
             }
         }
         while (result == DialogResult.Retry);
+
+        return false;
     }
 }

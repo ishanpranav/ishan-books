@@ -8,12 +8,12 @@ namespace Liber.Forms.CompanyWriters;
 
 internal sealed class CompanyWriter
 {
-    public CompanyWriter(FilterIndex index, ICompanyWriter value)
+    public CompanyWriter(int filterIndex, ICompanyWriter value)
     {
-        Index = index;
+        FilterIndex = filterIndex;
         Value = value;
     }
 
-    public FilterIndex Index { get; }
+    public int FilterIndex { get; }
     public ICompanyWriter Value { get; }
 }

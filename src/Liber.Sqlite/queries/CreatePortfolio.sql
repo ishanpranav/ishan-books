@@ -12,18 +12,25 @@ DROP TABLE IF EXISTS "Dividend";
 
 PRAGMA foreign_keys = ON;
 
+CREATE TABLE IF NOT EXISTS "Portfolio" (
+    "Id"    INTEGER NOT NULL UNIQUE,
+    "Name"  TEXT,
+    "Color" INTEGER,
+    PRIMARY KEY("Id" AUTOINCREMENT)
+);
+
 CREATE TABLE IF NOT EXISTS "Security" (
     "Id"        TEXT NOT NULL UNIQUE,
     "Symbol"    TEXT NOT NULL UNIQUE,
     "Name"      TEXT,
-    "Color"     INT,
+    "Color"     INTEGER,
     PRIMARY KEY("Id")
 );
 
 CREATE TABLE IF NOT EXISTS "Trade" (
-    "Id"         TEXT NOT NULL UNIQUE,
-    "SecurityId" TEXT NOT NULL,
-    "Posted"     TEXT NOT NULL,
+    "Id"         TEXT    NOT NULL UNIQUE,
+    "SecurityId" TEXT    NOT NULL,
+    "Posted"     TEXT    NOT NULL,
     "Type"       INTEGER NOT NULL,
     "Quantity"   INTEGER NOT NULL,
     "Cost"       INTEGER NOT NULL,

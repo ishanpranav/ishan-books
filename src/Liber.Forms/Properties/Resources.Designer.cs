@@ -70,6 +70,24 @@ namespace Liber.Forms.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to All Files.
+        /// </summary>
+        internal static string AllExtensions {
+            get {
+                return ResourceManager.GetString("AllExtensions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to All Supported  Files.
+        /// </summary>
+        internal static string AllSupportedExtensions {
+            get {
+                return ResourceManager.GetString("AllSupportedExtensions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Offline..
         /// </summary>
         internal static string ApiError {
@@ -111,6 +129,15 @@ namespace Liber.Forms.Properties {
         internal static string Credit {
             get {
                 return ResourceManager.GetString("Credit", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Comma-delimited.
+        /// </summary>
+        internal static string CsvExtension {
+            get {
+                return ResourceManager.GetString("CsvExtension", resourceCulture);
             }
         }
         
@@ -160,12 +187,30 @@ namespace Liber.Forms.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to GnuCash Financial Data.
+        /// </summary>
+        internal static string GnuCashExtension {
+            get {
+                return ResourceManager.GetString("GnuCashExtension", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Icon similar to (Icon).
         /// </summary>
         internal static System.Drawing.Icon Icon {
             get {
                 object obj = ResourceManager.GetObject("Icon", resourceCulture);
                 return ((System.Drawing.Icon)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Intuit Interchange Format.
+        /// </summary>
+        internal static string IifExtension {
+            get {
+                return ResourceManager.GetString("IifExtension", resourceCulture);
             }
         }
         
@@ -193,6 +238,24 @@ namespace Liber.Forms.Properties {
         internal static string InvalidAccountError {
             get {
                 return ResourceManager.GetString("InvalidAccountError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to JavaScript Object Notation.
+        /// </summary>
+        internal static string JsonExtension {
+            get {
+                return ResourceManager.GetString("JsonExtension", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to IshanBooks Company File.
+        /// </summary>
+        internal static string LiberExtension {
+            get {
+                return ResourceManager.GetString("LiberExtension", resourceCulture);
             }
         }
         
@@ -233,6 +296,15 @@ namespace Liber.Forms.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to PDF Document.
+        /// </summary>
+        internal static string PdfExtension {
+            get {
+                return ResourceManager.GetString("PdfExtension", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Linked Document.
         /// </summary>
         internal static string PdfGenericTitle {
@@ -247,6 +319,15 @@ namespace Liber.Forms.Properties {
         internal static string Posted {
             get {
                 return ResourceManager.GetString("Posted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to SQLite3 Database.
+        /// </summary>
+        internal static string SqliteExtension {
+            get {
+                return ResourceManager.GetString("SqliteExtension", resourceCulture);
             }
         }
         
@@ -274,6 +355,15 @@ namespace Liber.Forms.Properties {
         internal static string UnreconcileText {
             get {
                 return ResourceManager.GetString("UnreconcileText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to XML Document.
+        /// </summary>
+        internal static string XmlExtension {
+            get {
+                return ResourceManager.GetString("XmlExtension", resourceCulture);
             }
         }
     }
