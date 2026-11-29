@@ -52,7 +52,7 @@ internal partial class MainForm : Form, IDocumentEditor<Company>
 
     private readonly JsonCompanyWriter _jsonWriter = new JsonCompanyWriter(SerializationOptions.Json);
     private readonly XmlReportWriter _xmlWriter = new XmlReportWriter();
-    
+
     private ReportEngine _engine;
     private Company _company;
     private DocumentModel<Company> _document;
@@ -627,7 +627,7 @@ internal partial class MainForm : Form, IDocumentEditor<Company>
         });
     }
 
-    private async void OnImportTradesToolStripMenuItemClick(object sender, EventArgs e)
+    private async void OnImportYahooFinanceTradesToolStripMenuItemClick(object sender, EventArgs e)
     {
         if (!_document.TryGetOpenPath(CsvFilterIndex, out string? path))
         {
@@ -640,8 +640,38 @@ internal partial class MainForm : Form, IDocumentEditor<Company>
 
             IReadOnlyCollection<YahooFinanceTrade> trades = await CsvSerializer.DeserializeAsync<YahooFinanceTrade>(input);
             Portfolio portfolio = new Portfolio();
+            ImportYahooFinanceTradesForm importForm = new ImportYahooFinanceTradesForm(portfolio, trades);
 
-            _factory.Register(Guid.NewGuid(), new ImportTradesForm(portfolio, _factory, trades, GetAlphaVantageClient()));
+            if (importForm.ShowDialog() == DialogResult.OK)
+            {
+                PortfolioForm form = new PortfolioForm(portfolio, GetAlphaVantageClient());
+
+                _factory.Register(Guid.NewGuid(), form);
+            }
+        });
+    }
+
+    private async void OnImportCharlesSchwabTradesToolStripMenuItemClick(object sender, EventArgs e)
+    {
+        if (!_document.TryGetOpenPath(CsvFilterIndex, out string? path))
+        {
+            return;
+        }
+
+        await Program.AbortRetryIgnoreAsync(async () =>
+        {
+            await using FileStream input = File.OpenRead(path);
+
+            IReadOnlyCollection<CharlesSchwabTrade> trades = await CsvSerializer.DeserializeAsync<CharlesSchwabTrade>(input);
+            Portfolio portfolio = new Portfolio();
+            ImportCharlesSchwabTradesForm importForm = new ImportCharlesSchwabTradesForm(portfolio, trades);
+
+            if (importForm.ShowDialog() == DialogResult.OK)
+            {
+                PortfolioForm form = new PortfolioForm(portfolio, GetAlphaVantageClient());
+
+                _factory.Register(Guid.NewGuid(), form);
+            }
         });
     }
 

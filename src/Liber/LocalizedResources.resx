@@ -522,4 +522,10 @@
   <data name="TradeView.Posted" xml:space="preserve">
     <value>Date</value>
   </data>
+  <data name="CharlesSchwabTrade.Posted" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="_d_Adjustment" xml:space="preserve">
+    <value>Adjustment</value>
+  </data>
 </root>

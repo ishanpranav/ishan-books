@@ -1,43 +1,36 @@
-﻿// ImportTradesForm.cs
+﻿// ImportYahooFinanceTradesForm.cs
 // Copyright (c) 2023-2026 Ishan Pranav. All rights reserved.
 // Licensed under the MIT License.
 
 using System;
 using System.Collections.Generic;
-using Liber.AlphaVantage;
 using Liber.Forms.Accounts;
-using Liber.Forms.Forms;
 
 namespace Liber.Forms.Securities;
 
-internal partial class ImportTradesForm : ImportForm
+internal partial class ImportYahooFinanceTradesForm : ImportForm
 {
     private readonly Portfolio _portfolio;
-    private readonly FormFactory _factory;
     private readonly List<YahooFinanceTrade> _trades;
-    private readonly AlphaVantageClient _client;
 
-    public ImportTradesForm(
-        Portfolio portfolio,
-        FormFactory factory,
-        IReadOnlyCollection<YahooFinanceTrade> trades,
-        AlphaVantageClient client)
+    public ImportYahooFinanceTradesForm(Portfolio portfolio, IReadOnlyCollection<YahooFinanceTrade> trades)
     {
         _trades = new List<YahooFinanceTrade>(trades);
 
         SetDataSource(_trades);
 
         _portfolio = portfolio;
-        _factory = factory;
-        _client = client;
     }
 
     protected override void CommitChanges()
     {
-        _factory.Kill(typeof(PortfolioForm).GUID);
-
         foreach (YahooFinanceTrade trade in _trades)
         {
+            if (trade.Value.Type == TradeType.None)
+            {
+                continue;
+            }
+
             if (!_portfolio.TryGetSecurity(trade.Symbol, out Security? security))
             {
                 security = new Security(trade.Symbol);
@@ -51,10 +44,5 @@ internal partial class ImportTradesForm : ImportForm
                 Commission = trade.Value.Commission
             });
         }
-
-        _factory.Register(typeof(PortfolioForm).GUID, new PortfolioForm(_portfolio, _client)
-        {
-            TabPage = SecuritiesFormTabPage.Trades
-        });
     }
 }

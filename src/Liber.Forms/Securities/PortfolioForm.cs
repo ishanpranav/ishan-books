@@ -794,6 +794,71 @@ internal partial class PortfolioForm : Form, IDocumentEditor<Portfolio>
         await Document.OpenAsync();
     }
 
+    private async void OnImportYahooFinanceTradesToolStripMenuItemClick(object sender, EventArgs e)
+    {
+        if (!Document.TryGetOpenPath(CsvFilterIndex, out string? path))
+        {
+            return;
+        }
+
+        await Program.AbortRetryIgnoreAsync(async () =>
+        {
+            await using FileStream input = File.OpenRead(path);
+
+            IReadOnlyCollection<YahooFinanceTrade> trades = await CsvSerializer.DeserializeAsync<YahooFinanceTrade>(input);
+            ImportYahooFinanceTradesForm form = new ImportYahooFinanceTradesForm(_portfolio, trades);
+
+            if (form.ShowDialog() == DialogResult.OK)
+            {
+                InitializePortfolio();
+            }
+        });
+    }
+
+    private async void OnImportCharlesSchwabTradesToolStripMenuItemClick(object sender, EventArgs e)
+    {
+        if (!Document.TryGetOpenPath(CsvFilterIndex, out string? path))
+        {
+            return;
+        }
+
+        await Program.AbortRetryIgnoreAsync(async () =>
+        {
+            await using FileStream input = File.OpenRead(path);
+
+            IReadOnlyCollection<CharlesSchwabTrade> trades = await CsvSerializer.DeserializeAsync<CharlesSchwabTrade>(input);
+            ImportCharlesSchwabTradesForm form = new ImportCharlesSchwabTradesForm(_portfolio, trades);
+
+            if (form.ShowDialog() == DialogResult.OK)
+            {
+                InitializePortfolio();
+            }
+        });
+    }
+
+    private async void OnExportYahooFinanceTradesToolStripMenuItemClick(object sender, EventArgs e)
+    {
+        if (!Document.TryGetSavePath(CsvFilterIndex, out string? path))
+        {
+            return;
+        }
+
+        await Program.AbortRetryIgnoreAsync(async () =>
+        {
+            await using FileStream output = File.Create(path);
+
+            await CsvSerializer.SerializeAsync(output, _portfolio.Trades.Select(x => new YahooFinanceTrade()
+            {
+                Commission = (double)x.Commission,
+                Cost = (double)x.Cost,
+                Posted = x.Posted,
+                Quantity = (double)x.Quantity,
+                Symbol = _portfolio.GetSecurity(x.SecurityId).Symbol,
+                Type = x.Type
+            }));
+        });
+    }
+
     private async void OnSaveToolStripMenuItemClick(object sender, EventArgs e)
     {
         if (!CommitChanges())
@@ -937,6 +1002,11 @@ internal partial class PortfolioForm : Form, IDocumentEditor<Portfolio>
         }
 
         return result;
+    }
+
+    private void OnDashboardToolStripMenuItemClick(object sender, EventArgs e)
+    {
+        CommitChanges();
     }
 
     private async void OnPriceRefreshButtonClick(object sender, EventArgs e)

@@ -56,6 +56,8 @@ partial class PortfolioForm
         nameColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
         colorColumn = new System.Windows.Forms.DataGridViewColorColumn();
         _tabControl = new System.Windows.Forms.TabControl();
+        dashboardTabPage = new System.Windows.Forms.TabPage();
+        _webView = new Liber.Forms.Reports.ReportWebView();
         securityTabPage = new System.Windows.Forms.TabPage();
         tradeTabPage = new System.Windows.Forms.TabPage();
         tradeDataGridView = new System.Windows.Forms.DataGridViewEx();
@@ -86,14 +88,21 @@ partial class PortfolioForm
         toolStripDropDownButton2 = new System.Windows.Forms.ToolStripDropDownButton();
         newToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
         openToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+        importToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+        importYahooFinanceTradesToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+        importCharlesSchwabTradesToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
         toolStripSeparator = new System.Windows.Forms.ToolStripSeparator();
         saveToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
         saveAsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+        exportToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+        exportYahooFinanceTradesToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
         recentPathsToolStripSeparator = new System.Windows.Forms.ToolStripSeparator();
         recentPathsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
         toolStripDropDownButton1 = new System.Windows.Forms.ToolStripDropDownButton();
-        refreshPricesToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+        dashboardToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+        toolStripSeparator1 = new System.Windows.Forms.ToolStripSeparator();
         refreshDividendsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+        refreshPricesToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
         toolStrip1 = new System.Windows.Forms.ToolStrip();
         newToolStripButton = new System.Windows.Forms.ToolStripButton();
         openToolStripButton = new System.Windows.Forms.ToolStripButton();
@@ -102,10 +111,10 @@ partial class PortfolioForm
         toolStripSeparator6 = new System.Windows.Forms.ToolStripSeparator();
         nameToolStripTextBox = new System.Windows.Forms.ToolStripTextBox();
         _openFileDialog = new System.Windows.Forms.OpenFileDialog();
-        dashboardTabPage = new System.Windows.Forms.TabPage();
-        _webView = new Liber.Forms.Reports.ReportWebView();
         ((System.ComponentModel.ISupportInitialize)securityDataGridView).BeginInit();
         _tabControl.SuspendLayout();
+        dashboardTabPage.SuspendLayout();
+        ((System.ComponentModel.ISupportInitialize)_webView).BeginInit();
         securityTabPage.SuspendLayout();
         tradeTabPage.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)tradeDataGridView).BeginInit();
@@ -117,8 +126,6 @@ partial class PortfolioForm
         ((System.ComponentModel.ISupportInitialize)splitDataGridView).BeginInit();
         statusStrip1.SuspendLayout();
         toolStrip1.SuspendLayout();
-        dashboardTabPage.SuspendLayout();
-        ((System.ComponentModel.ISupportInitialize)_webView).BeginInit();
         SuspendLayout();
         // 
         // securityDataGridView
@@ -186,6 +193,29 @@ partial class PortfolioForm
         _tabControl.SelectedIndex = 0;
         _tabControl.Size = new System.Drawing.Size(556, 296);
         _tabControl.TabIndex = 5;
+        // 
+        // dashboardTabPage
+        // 
+        dashboardTabPage.Controls.Add(_webView);
+        dashboardTabPage.Location = new System.Drawing.Point(4, 24);
+        dashboardTabPage.Name = "dashboardTabPage";
+        dashboardTabPage.Padding = new System.Windows.Forms.Padding(3);
+        dashboardTabPage.Size = new System.Drawing.Size(548, 268);
+        dashboardTabPage.TabIndex = 5;
+        dashboardTabPage.Text = "Dashboard";
+        dashboardTabPage.UseVisualStyleBackColor = true;
+        // 
+        // _webView
+        // 
+        _webView.AllowExternalDrop = true;
+        _webView.CreationProperties = null;
+        _webView.DefaultBackgroundColor = System.Drawing.Color.White;
+        _webView.Dock = System.Windows.Forms.DockStyle.Fill;
+        _webView.Location = new System.Drawing.Point(3, 3);
+        _webView.Name = "_webView";
+        _webView.Size = new System.Drawing.Size(542, 262);
+        _webView.TabIndex = 0;
+        _webView.ZoomFactor = 1D;
         // 
         // securityTabPage
         // 
@@ -489,7 +519,7 @@ partial class PortfolioForm
         // toolStripDropDownButton2
         // 
         toolStripDropDownButton2.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
-        toolStripDropDownButton2.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { newToolStripMenuItem, openToolStripMenuItem, toolStripSeparator, saveToolStripMenuItem, saveAsToolStripMenuItem, recentPathsToolStripSeparator, recentPathsToolStripMenuItem });
+        toolStripDropDownButton2.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { newToolStripMenuItem, openToolStripMenuItem, importToolStripMenuItem, toolStripSeparator, saveToolStripMenuItem, saveAsToolStripMenuItem, exportToolStripMenuItem, recentPathsToolStripSeparator, recentPathsToolStripMenuItem });
         toolStripDropDownButton2.Image = (System.Drawing.Image)resources.GetObject("toolStripDropDownButton2.Image");
         toolStripDropDownButton2.ImageTransparentColor = System.Drawing.Color.Magenta;
         toolStripDropDownButton2.Name = "toolStripDropDownButton2";
@@ -502,7 +532,7 @@ partial class PortfolioForm
         newToolStripMenuItem.ImageTransparentColor = System.Drawing.Color.Magenta;
         newToolStripMenuItem.Name = "newToolStripMenuItem";
         newToolStripMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.N;
-        newToolStripMenuItem.Size = new System.Drawing.Size(146, 22);
+        newToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
         newToolStripMenuItem.Text = "&New";
         newToolStripMenuItem.Click += OnNewToolStripMenuItemClick;
         // 
@@ -512,14 +542,37 @@ partial class PortfolioForm
         openToolStripMenuItem.ImageTransparentColor = System.Drawing.Color.Magenta;
         openToolStripMenuItem.Name = "openToolStripMenuItem";
         openToolStripMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.O;
-        openToolStripMenuItem.Size = new System.Drawing.Size(146, 22);
+        openToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
         openToolStripMenuItem.Text = "&Open";
         openToolStripMenuItem.Click += OnOpenToolStripMenuItemClick;
+        // 
+        // importToolStripMenuItem
+        // 
+        importToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { importYahooFinanceTradesToolStripMenuItem, importCharlesSchwabTradesToolStripMenuItem });
+        importToolStripMenuItem.Name = "importToolStripMenuItem";
+        importToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+        importToolStripMenuItem.Text = "I&mport";
+        // 
+        // importYahooFinanceTradesToolStripMenuItem
+        // 
+        importYahooFinanceTradesToolStripMenuItem.Image = VisualStudioImageLibrary.Import;
+        importYahooFinanceTradesToolStripMenuItem.Name = "importYahooFinanceTradesToolStripMenuItem";
+        importYahooFinanceTradesToolStripMenuItem.Size = new System.Drawing.Size(298, 22);
+        importYahooFinanceTradesToolStripMenuItem.Text = "Yahoo! Finance Portfolio (*.csv)";
+        importYahooFinanceTradesToolStripMenuItem.Click += OnImportYahooFinanceTradesToolStripMenuItemClick;
+        // 
+        // importCharlesSchwabTradesToolStripMenuItem
+        // 
+        importCharlesSchwabTradesToolStripMenuItem.Image = VisualStudioImageLibrary.Import;
+        importCharlesSchwabTradesToolStripMenuItem.Name = "importCharlesSchwabTradesToolStripMenuItem";
+        importCharlesSchwabTradesToolStripMenuItem.Size = new System.Drawing.Size(298, 22);
+        importCharlesSchwabTradesToolStripMenuItem.Text = "Charles Schwab Transaction History (*.csv)";
+        importCharlesSchwabTradesToolStripMenuItem.Click += OnImportCharlesSchwabTradesToolStripMenuItemClick;
         // 
         // toolStripSeparator
         // 
         toolStripSeparator.Name = "toolStripSeparator";
-        toolStripSeparator.Size = new System.Drawing.Size(143, 6);
+        toolStripSeparator.Size = new System.Drawing.Size(177, 6);
         // 
         // saveToolStripMenuItem
         // 
@@ -527,7 +580,7 @@ partial class PortfolioForm
         saveToolStripMenuItem.ImageTransparentColor = System.Drawing.Color.Magenta;
         saveToolStripMenuItem.Name = "saveToolStripMenuItem";
         saveToolStripMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.S;
-        saveToolStripMenuItem.Size = new System.Drawing.Size(146, 22);
+        saveToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
         saveToolStripMenuItem.Text = "&Save";
         saveToolStripMenuItem.Click += OnSaveToolStripMenuItemClick;
         // 
@@ -535,45 +588,72 @@ partial class PortfolioForm
         // 
         saveAsToolStripMenuItem.Image = VisualStudioImageLibrary.SaveAs;
         saveAsToolStripMenuItem.Name = "saveAsToolStripMenuItem";
-        saveAsToolStripMenuItem.Size = new System.Drawing.Size(146, 22);
+        saveAsToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
         saveAsToolStripMenuItem.Text = "Save &As";
         saveAsToolStripMenuItem.Click += OnSaveAsToolStripMenuItemClick;
+        // 
+        // exportToolStripMenuItem
+        // 
+        exportToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { exportYahooFinanceTradesToolStripMenuItem });
+        exportToolStripMenuItem.Name = "exportToolStripMenuItem";
+        exportToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+        exportToolStripMenuItem.Text = "Export";
+        // 
+        // exportYahooFinanceTradesToolStripMenuItem
+        // 
+        exportYahooFinanceTradesToolStripMenuItem.Image = VisualStudioImageLibrary.Export;
+        exportYahooFinanceTradesToolStripMenuItem.Name = "exportYahooFinanceTradesToolStripMenuItem";
+        exportYahooFinanceTradesToolStripMenuItem.Size = new System.Drawing.Size(239, 22);
+        exportYahooFinanceTradesToolStripMenuItem.Text = "Yahoo! Finance Portfolio (*.csv)";
+        exportYahooFinanceTradesToolStripMenuItem.Click += OnExportYahooFinanceTradesToolStripMenuItemClick;
         // 
         // recentPathsToolStripSeparator
         // 
         recentPathsToolStripSeparator.Name = "recentPathsToolStripSeparator";
-        recentPathsToolStripSeparator.Size = new System.Drawing.Size(143, 6);
+        recentPathsToolStripSeparator.Size = new System.Drawing.Size(177, 6);
         // 
         // recentPathsToolStripMenuItem
         // 
         recentPathsToolStripMenuItem.Name = "recentPathsToolStripMenuItem";
-        recentPathsToolStripMenuItem.Size = new System.Drawing.Size(146, 22);
+        recentPathsToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
         recentPathsToolStripMenuItem.Text = "Recent Paths";
         recentPathsToolStripMenuItem.Visible = false;
         // 
         // toolStripDropDownButton1
         // 
         toolStripDropDownButton1.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
-        toolStripDropDownButton1.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { refreshPricesToolStripMenuItem, refreshDividendsToolStripMenuItem });
+        toolStripDropDownButton1.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { dashboardToolStripMenuItem, toolStripSeparator1, refreshDividendsToolStripMenuItem, refreshPricesToolStripMenuItem });
         toolStripDropDownButton1.Image = (System.Drawing.Image)resources.GetObject("toolStripDropDownButton1.Image");
         toolStripDropDownButton1.ImageTransparentColor = System.Drawing.Color.Magenta;
         toolStripDropDownButton1.Name = "toolStripDropDownButton1";
         toolStripDropDownButton1.Size = new System.Drawing.Size(59, 20);
         toolStripDropDownButton1.Text = "&Refresh";
         // 
-        // refreshPricesToolStripMenuItem
+        // dashboardToolStripMenuItem
         // 
-        refreshPricesToolStripMenuItem.Name = "refreshPricesToolStripMenuItem";
-        refreshPricesToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
-        refreshPricesToolStripMenuItem.Text = "&Prices";
-        refreshPricesToolStripMenuItem.Click += OnPriceRefreshButtonClick;
+        dashboardToolStripMenuItem.Name = "dashboardToolStripMenuItem";
+        dashboardToolStripMenuItem.Size = new System.Drawing.Size(131, 22);
+        dashboardToolStripMenuItem.Text = "Dashboard";
+        dashboardToolStripMenuItem.Click += OnDashboardToolStripMenuItemClick;
+        // 
+        // toolStripSeparator1
+        // 
+        toolStripSeparator1.Name = "toolStripSeparator1";
+        toolStripSeparator1.Size = new System.Drawing.Size(128, 6);
         // 
         // refreshDividendsToolStripMenuItem
         // 
         refreshDividendsToolStripMenuItem.Name = "refreshDividendsToolStripMenuItem";
-        refreshDividendsToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+        refreshDividendsToolStripMenuItem.Size = new System.Drawing.Size(131, 22);
         refreshDividendsToolStripMenuItem.Text = "&Dividends";
         refreshDividendsToolStripMenuItem.Click += OnDividendRefreshButtonClick;
+        // 
+        // refreshPricesToolStripMenuItem
+        // 
+        refreshPricesToolStripMenuItem.Name = "refreshPricesToolStripMenuItem";
+        refreshPricesToolStripMenuItem.Size = new System.Drawing.Size(131, 22);
+        refreshPricesToolStripMenuItem.Text = "&Prices";
+        refreshPricesToolStripMenuItem.Click += OnPriceRefreshButtonClick;
         // 
         // toolStrip1
         // 
@@ -642,29 +722,6 @@ partial class PortfolioForm
         _openFileDialog.RestoreDirectory = true;
         _openFileDialog.Tag = "";
         // 
-        // dashboardTabPage
-        // 
-        dashboardTabPage.Controls.Add(_webView);
-        dashboardTabPage.Location = new System.Drawing.Point(4, 24);
-        dashboardTabPage.Name = "dashboardTabPage";
-        dashboardTabPage.Padding = new System.Windows.Forms.Padding(3);
-        dashboardTabPage.Size = new System.Drawing.Size(548, 268);
-        dashboardTabPage.TabIndex = 5;
-        dashboardTabPage.Text = "Dashboard";
-        dashboardTabPage.UseVisualStyleBackColor = true;
-        // 
-        // _webView
-        // 
-        _webView.AllowExternalDrop = true;
-        _webView.CreationProperties = null;
-        _webView.DefaultBackgroundColor = System.Drawing.Color.White;
-        _webView.Dock = System.Windows.Forms.DockStyle.Fill;
-        _webView.Location = new System.Drawing.Point(3, 3);
-        _webView.Name = "_webView";
-        _webView.Size = new System.Drawing.Size(542, 262);
-        _webView.TabIndex = 0;
-        _webView.ZoomFactor = 1D;
-        // 
         // PortfolioForm
         // 
         AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
@@ -675,9 +732,12 @@ partial class PortfolioForm
         Controls.Add(_tabControl);
         Name = "PortfolioForm";
         Text = "Portfolio";
+        WindowState = System.Windows.Forms.FormWindowState.Maximized;
         Load += OnLoad;
         ((System.ComponentModel.ISupportInitialize)securityDataGridView).EndInit();
         _tabControl.ResumeLayout(false);
+        dashboardTabPage.ResumeLayout(false);
+        ((System.ComponentModel.ISupportInitialize)_webView).EndInit();
         securityTabPage.ResumeLayout(false);
         tradeTabPage.ResumeLayout(false);
         ((System.ComponentModel.ISupportInitialize)tradeDataGridView).EndInit();
@@ -691,8 +751,6 @@ partial class PortfolioForm
         statusStrip1.PerformLayout();
         toolStrip1.ResumeLayout(false);
         toolStrip1.PerformLayout();
-        dashboardTabPage.ResumeLayout(false);
-        ((System.ComponentModel.ISupportInitialize)_webView).EndInit();
         ResumeLayout(false);
         PerformLayout();
     }
@@ -752,4 +810,11 @@ partial class PortfolioForm
     private System.Windows.Forms.DataGridViewTextBoxColumn factorColumn;
     private System.Windows.Forms.TabPage dashboardTabPage;
     private Reports.ReportWebView _webView;
+    private System.Windows.Forms.ToolStripMenuItem dashboardToolStripMenuItem;
+    private System.Windows.Forms.ToolStripSeparator toolStripSeparator1;
+    private System.Windows.Forms.ToolStripMenuItem importToolStripMenuItem;
+    private System.Windows.Forms.ToolStripMenuItem importYahooFinanceTradesToolStripMenuItem;
+    private System.Windows.Forms.ToolStripMenuItem importCharlesSchwabTradesToolStripMenuItem;
+    private System.Windows.Forms.ToolStripMenuItem exportToolStripMenuItem;
+    private System.Windows.Forms.ToolStripMenuItem exportYahooFinanceTradesToolStripMenuItem;
 }

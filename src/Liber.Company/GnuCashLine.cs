@@ -94,9 +94,11 @@ public class GnuCashLine
     public string AccountName { get; set; } = string.Empty;
 
     [Browsable(false)]
+    [CultureInfo("en-US")]
     [Format("c2")]
     [Index(11)]
     [Name("Amount With Sym")]
+    [NumberStyles(NumberStyles.Currency)]
     public decimal AmountWithSymbol
     {
         get
@@ -106,6 +108,7 @@ public class GnuCashLine
     }
 
     [Browsable(false)]
+    [CultureInfo("en-US")]
     [Format("n2")]
     [Index(12)]
     [Name("Amount Num.")]
@@ -123,9 +126,11 @@ public class GnuCashLine
     }
 
     [Browsable(false)]
+    [CultureInfo("en-US")]
     [Format("c2")]
     [Index(13)]
     [Name("Value With Sym")]
+    [NumberStyles(NumberStyles.Currency)]
     public decimal NumericValueWithSymbol
     {
         get

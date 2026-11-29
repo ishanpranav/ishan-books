@@ -8,16 +8,11 @@ using CsvHelper.Configuration.Attributes;
 
 namespace Liber;
 
-public class YahooFinanceTrade
+public class YahooFinanceTrade 
 {
     public YahooFinanceTrade()
     {
         Value = new Trade();
-    }
-
-    public YahooFinanceTrade(Trade value)
-    {
-        Value = value;
     }
 
     [Format("yyyyMMdd")]

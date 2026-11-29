@@ -115,11 +115,6 @@ public class Portfolio : ICloneable
 
     private void AddTradeReference(Trade value, Guid securityId)
     {
-        if (value.Quantity == 0)
-        {
-            return;
-        }
-
         Security security = _securities[securityId];
 
         value.security = security;

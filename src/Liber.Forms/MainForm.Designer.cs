@@ -49,7 +49,7 @@ partial class MainForm
         importAccountsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
         importTransactionsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
         toolStripSeparator20 = new System.Windows.Forms.ToolStripSeparator();
-        importTradesToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+        importYahooFinanceTradesToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
         toolStripSeparator = new System.Windows.Forms.ToolStripSeparator();
         saveToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
         saveAsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -134,6 +134,7 @@ partial class MainForm
         toolStripSeparator15 = new System.Windows.Forms.ToolStripSeparator();
         taskItemsToolStripButton = new System.Windows.Forms.ToolStripButton();
         _factory = new FormFactory(components);
+        importCharlesSchwabTradesToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
         _menuStrip.SuspendLayout();
         _toolStrip.SuspendLayout();
         SuspendLayout();
@@ -212,7 +213,7 @@ partial class MainForm
         // 
         // importToolStripMenuItem
         // 
-        importToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { importAccountsToolStripMenuItem, importTransactionsToolStripMenuItem, toolStripSeparator20, importTradesToolStripMenuItem });
+        importToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { importAccountsToolStripMenuItem, importTransactionsToolStripMenuItem, toolStripSeparator20, importYahooFinanceTradesToolStripMenuItem, importCharlesSchwabTradesToolStripMenuItem });
         importToolStripMenuItem.Name = "importToolStripMenuItem";
         resources.ApplyResources(importToolStripMenuItem, "importToolStripMenuItem");
         // 
@@ -235,12 +236,12 @@ partial class MainForm
         toolStripSeparator20.Name = "toolStripSeparator20";
         resources.ApplyResources(toolStripSeparator20, "toolStripSeparator20");
         // 
-        // importTradesToolStripMenuItem
+        // importYahooFinanceTradesToolStripMenuItem
         // 
-        importTradesToolStripMenuItem.Image = VisualStudioImageLibrary.Import;
-        importTradesToolStripMenuItem.Name = "importTradesToolStripMenuItem";
-        resources.ApplyResources(importTradesToolStripMenuItem, "importTradesToolStripMenuItem");
-        importTradesToolStripMenuItem.Click += OnImportTradesToolStripMenuItemClick;
+        importYahooFinanceTradesToolStripMenuItem.Image = VisualStudioImageLibrary.Import;
+        importYahooFinanceTradesToolStripMenuItem.Name = "importYahooFinanceTradesToolStripMenuItem";
+        resources.ApplyResources(importYahooFinanceTradesToolStripMenuItem, "importYahooFinanceTradesToolStripMenuItem");
+        importYahooFinanceTradesToolStripMenuItem.Click += OnImportYahooFinanceTradesToolStripMenuItemClick;
         // 
         // toolStripSeparator
         // 
@@ -764,6 +765,13 @@ partial class MainForm
         // 
         _factory.Invalidated += OnFactoryInvalidated;
         // 
+        // importCharlesSchwabTradesToolStripMenuItem
+        // 
+        importCharlesSchwabTradesToolStripMenuItem.Image = VisualStudioImageLibrary.Import;
+        importCharlesSchwabTradesToolStripMenuItem.Name = "importCharlesSchwabTradesToolStripMenuItem";
+        resources.ApplyResources(importCharlesSchwabTradesToolStripMenuItem, "importCharlesSchwabTradesToolStripMenuItem");
+        importCharlesSchwabTradesToolStripMenuItem.Click += OnImportCharlesSchwabTradesToolStripMenuItemClick;
+        // 
         // MainForm
         // 
         AllowDrop = true;
@@ -866,7 +874,7 @@ partial class MainForm
     private System.Windows.Forms.ToolStripMenuItem binderToolStripMenuItem;
     private System.Windows.Forms.ToolStripButton saveAsToolStripButton;
     private System.Windows.Forms.ToolStripSeparator toolStripSeparator20;
-    private System.Windows.Forms.ToolStripMenuItem importTradesToolStripMenuItem;
+    private System.Windows.Forms.ToolStripMenuItem importYahooFinanceTradesToolStripMenuItem;
     private System.Windows.Forms.ToolStripMenuItem aPISettingsToolStripMenuItem;
     private System.Windows.Forms.ToolStripMenuItem alphaVantageToolStripMenuItem;
     private System.Windows.Forms.ToolStripMenuItem newCompanyToolStripMenuItem;
@@ -887,4 +895,5 @@ partial class MainForm
     private System.Windows.Forms.ToolStripMenuItem openPortfolioToolStripMenuItem1;
     private System.Windows.Forms.ToolStripMenuItem openCustomReportToolStripMenuItem;
     private System.Windows.Forms.ToolStripMenuItem openCompanyToolStripMenuItem;
+    private System.Windows.Forms.ToolStripMenuItem importCharlesSchwabTradesToolStripMenuItem;
 }
