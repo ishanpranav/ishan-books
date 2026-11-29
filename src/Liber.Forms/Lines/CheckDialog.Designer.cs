@@ -43,6 +43,7 @@ partial class CheckDialog
         _listView.AllowColumnReorder = true;
         resources.ApplyResources(_listView, "_listView");
         _listView.FullRowSelect = true;
+        _listView.GridLines = true;
         _listView.MultiSelect = false;
         _listView.Name = "_listView";
         _listView.SortColumn = 0;

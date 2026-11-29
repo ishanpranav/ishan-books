@@ -69,10 +69,10 @@ partial class ReconcileForm
         // 
         // debitListView
         // 
-        resources.ApplyResources(debitListView, "debitListView");
         debitListView.Activation = System.Windows.Forms.ItemActivation.OneClick;
         debitListView.AllowColumnReorder = true;
         debitListView.CheckBoxes = true;
+        resources.ApplyResources(debitListView, "debitListView");
         debitListView.FullRowSelect = true;
         debitListView.GridLines = true;
         debitListView.Name = "debitListView";
@@ -82,10 +82,10 @@ partial class ReconcileForm
         // 
         // creditListView
         // 
-        resources.ApplyResources(creditListView, "creditListView");
         creditListView.Activation = System.Windows.Forms.ItemActivation.OneClick;
         creditListView.AllowColumnReorder = true;
         creditListView.CheckBoxes = true;
+        resources.ApplyResources(creditListView, "creditListView");
         creditListView.FullRowSelect = true;
         creditListView.GridLines = true;
         creditListView.Name = "creditListView";
@@ -104,14 +104,14 @@ partial class ReconcileForm
         // 
         // label3
         // 
-        resources.ApplyResources(label3, "label3");
         label3.AutoEllipsis = true;
+        resources.ApplyResources(label3, "label3");
         label3.Name = "label3";
         // 
         // label4
         // 
-        resources.ApplyResources(label4, "label4");
         label4.AutoEllipsis = true;
+        resources.ApplyResources(label4, "label4");
         label4.Name = "label4";
         // 
         // groupBox1
