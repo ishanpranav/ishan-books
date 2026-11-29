@@ -4,7 +4,7 @@
 
 const report = window.chrome.webview.hostObjects.report;
 
-let holdings = [];
+let positions = [];
 
 const columns = [
     { key: 'symbol', label: 'Symbol' },
@@ -79,28 +79,28 @@ function toTimestamp(date) {
 function calculateRows() {
     const rows = [];
 
-    for (let i = 0; i < holdings.length; i++) {
-        const h = holdings[i];
-        const timeSeries = h.timeSeries || []; 
+    for (let i = 0; i < positions.length; i++) {
+        const view = positions[i];
+        const timeSeries = view.timeSeries || []; 
 
         rows.push({
-            symbol: h.symbol,
-            name: h.name || h.symbol,
-            price: h.position.price || 0,
-            quantity: h.position.quantity,
-            cost: h.position.cost,
-            marketValue: h.position.marketValue,
-            unrealizedGain: h.position.unrealizedGain || 0,
-            commission: h.position.commission || 0,
-            dividend: h.position.dividend || 0,
-            realizedGain: h.position.realizedGain || 0,
-            totalGain: h.position.totalGain || 0,
-            totalReturn: percentOf(h.position.totalGain || 0, h.position.costBasis || 0),
-            costBasis: h.position.costBasis || 0,
+            symbol: view.symbol,
+            name: view.name || view.symbol,
+            price: view.position.price || 0,
+            quantity: view.position.quantity,
+            cost: view.position.cost,
+            marketValue: view.position.marketValue,
+            unrealizedGain: view.position.unrealizedGain || 0,
+            commission: view.position.commission || 0,
+            dividend: view.position.dividend || 0,
+            realizedGain: view.position.realizedGain || 0,
+            totalGain: view.position.totalGain || 0,
+            totalReturn: percentOf(view.position.totalGain || 0, view.position.costBasis || 0),
+            costBasis: view.position.costBasis || 0,
             timeSeries: timeSeries,
-            labels: h.labels || [],
+            labels: view.labels || [],
             trendIsUp: timeSeries.length > 1 && timeSeries[timeSeries.length - 1] - timeSeries[0] > 0,
-            color: h.color
+            color: view.color
         });
     }
 
@@ -464,7 +464,7 @@ function drawAll() {
 async function main() {
     document.getElementById('title').innerText = await report.title;
 
-    holdings = JSON.parse(await report.getPositions);
+    positions = JSON.parse(await report.getPositions);
 
     document.getElementById('head').addEventListener('click', (e) => {
         const th = e.target.closest('th');

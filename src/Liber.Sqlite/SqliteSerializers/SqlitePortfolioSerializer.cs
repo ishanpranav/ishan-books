@@ -100,8 +100,8 @@ public sealed class SqlitePortfolioSerializer : ISqliteSerializer<Portfolio>
                 command.Parameters.AddWithValue("@securityId", trade.SecurityId);
                 command.Parameters.AddWithValue("@posted", trade.Posted);
                 command.Parameters.AddWithValue("@type", trade.Type);
-                command.Parameters.AddWithValue("@cost", trade.Cost);
                 command.Parameters.AddWithValue("@quantity", trade.Quantity);
+                command.Parameters.AddWithValue("@cost", trade.Cost);
                 command.Parameters.AddWithValue("@commission", trade.Commission);
 
                 await command.ExecuteNonQueryAsync();

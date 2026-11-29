@@ -9,7 +9,7 @@ using System.Text.Json.Serialization;
 
 namespace Liber.Forms.Reports.Html;
 
-internal class PositionView
+internal sealed class PositionView
 {
     public PositionView(Position position, IReadOnlyCollection<decimal> timeSeries, IReadOnlyCollection<DateTime> labels)
     {
@@ -18,13 +18,37 @@ internal class PositionView
         Labels = labels;
     }
 
-    public string? Symbol { get; set; }
-    public string? Name { get; set; }
+    public string? Symbol
+    {
+        get
+        {
+            return Position.Security.Symbol;
+        }
+    }
+
+    public string? Name
+    {
+        get
+        {
+            return Position.Security.Name;
+        }
+    }
 
     [JsonConverter(typeof(ChartJSColorConverter))]
-    public Color Color { get; set; }
+    public Color Color
+    {
+        get
+        {
+            if (Position.Security.Color.IsEmpty)
+            {
+                return Djb2Color.GetColorFromHash(Colors.BlueBell, Position.Security.Symbol);
+            }
 
-    public Position Position { get; set; }
+            return Position.Security.Color;
+        }
+    }
+
+    public Position Position { get; }
     public IReadOnlyCollection<decimal> TimeSeries { get; }
     public IReadOnlyCollection<DateTime> Labels { get; }
 }

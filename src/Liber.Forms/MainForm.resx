@@ -501,59 +501,23 @@
   <data name="reportsToolStripMenuItem1.Text" xml:space="preserve">
     <value>&amp;Reports</value>
   </data>
-  <data name="tradesToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
-    <value>216, 22</value>
-  </data>
-  <data name="tradesToolStripMenuItem.Text" xml:space="preserve">
-    <value>Enter &amp;Trades</value>
-  </data>
-  <data name="securitiesToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
-    <value>216, 22</value>
-  </data>
-  <data name="securitiesToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Security Universe</value>
-  </data>
-  <data name="toolStripSeparator21.Size" type="System.Drawing.Size, System.Drawing">
-    <value>213, 6</value>
-  </data>
-  <data name="alphaVantageSettingsToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
-    <value>216, 22</value>
-  </data>
-  <data name="alphaVantageSettingsToolStripMenuItem.Text" xml:space="preserve">
-    <value>Alpha Vantage API Settings</value>
-  </data>
-  <data name="toolStripSeparator22.Size" type="System.Drawing.Size, System.Drawing">
-    <value>213, 6</value>
-  </data>
-  <data name="portfolioDashboardReportToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
-    <value>216, 22</value>
-  </data>
-  <data name="portfolioDashboardReportToolStripMenuItem.Text" xml:space="preserve">
-    <value>Portfolio &amp;Dashboard</value>
-  </data>
-  <data name="portfolioToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
-    <value>65, 20</value>
-  </data>
-  <data name="portfolioToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Portfolio</value>
-  </data>
   <data name="closeAllToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
-    <value>169, 22</value>
+    <value>180, 22</value>
   </data>
   <data name="closeAllToolStripMenuItem.Text" xml:space="preserve">
     <value>Close All</value>
   </data>
   <data name="formsToolStripSeparator.Size" type="System.Drawing.Size, System.Drawing">
-    <value>166, 6</value>
+    <value>177, 6</value>
   </data>
   <data name="formsToolStripMenuItem1.Size" type="System.Drawing.Size, System.Drawing">
-    <value>169, 22</value>
+    <value>180, 22</value>
   </data>
   <data name="formsToolStripMenuItem1.Text" xml:space="preserve">
     <value>Windows</value>
   </data>
   <data name="formsToolStripMenUtem.Size" type="System.Drawing.Size, System.Drawing">
-    <value>169, 22</value>
+    <value>180, 22</value>
   </data>
   <data name="formsToolStripMenUtem.Text" xml:space="preserve">
     <value>Manage Windows</value>
@@ -3942,48 +3906,6 @@
     <value>binderToolStripMenuItem</value>
   </data>
   <data name="&gt;&gt;binderToolStripMenuItem.Type" xml:space="preserve">
-    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
-  <data name="&gt;&gt;portfolioToolStripMenuItem.Name" xml:space="preserve">
-    <value>portfolioToolStripMenuItem</value>
-  </data>
-  <data name="&gt;&gt;portfolioToolStripMenuItem.Type" xml:space="preserve">
-    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
-  <data name="&gt;&gt;tradesToolStripMenuItem.Name" xml:space="preserve">
-    <value>tradesToolStripMenuItem</value>
-  </data>
-  <data name="&gt;&gt;tradesToolStripMenuItem.Type" xml:space="preserve">
-    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
-  <data name="&gt;&gt;securitiesToolStripMenuItem.Name" xml:space="preserve">
-    <value>securitiesToolStripMenuItem</value>
-  </data>
-  <data name="&gt;&gt;securitiesToolStripMenuItem.Type" xml:space="preserve">
-    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
-  <data name="&gt;&gt;toolStripSeparator21.Name" xml:space="preserve">
-    <value>toolStripSeparator21</value>
-  </data>
-  <data name="&gt;&gt;toolStripSeparator21.Type" xml:space="preserve">
-    <value>System.Windows.Forms.ToolStripSeparator, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
-  <data name="&gt;&gt;alphaVantageSettingsToolStripMenuItem.Name" xml:space="preserve">
-    <value>alphaVantageSettingsToolStripMenuItem</value>
-  </data>
-  <data name="&gt;&gt;alphaVantageSettingsToolStripMenuItem.Type" xml:space="preserve">
-    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
-  <data name="&gt;&gt;toolStripSeparator22.Name" xml:space="preserve">
-    <value>toolStripSeparator22</value>
-  </data>
-  <data name="&gt;&gt;toolStripSeparator22.Type" xml:space="preserve">
-    <value>System.Windows.Forms.ToolStripSeparator, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
-  <data name="&gt;&gt;portfolioDashboardReportToolStripMenuItem.Name" xml:space="preserve">
-    <value>portfolioDashboardReportToolStripMenuItem</value>
-  </data>
-  <data name="&gt;&gt;portfolioDashboardReportToolStripMenuItem.Type" xml:space="preserve">
     <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </data>
   <data name="&gt;&gt;formToolStripMenuItem.Name" xml:space="preserve">

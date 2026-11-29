@@ -32,21 +32,24 @@ partial class PortfolioForm
     /// </summary>
     private void InitializeComponent()
     {
+        System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
+        System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
+        System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle3 = new System.Windows.Forms.DataGridViewCellStyle();
+        System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle4 = new System.Windows.Forms.DataGridViewCellStyle();
+        System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle5 = new System.Windows.Forms.DataGridViewCellStyle();
+        System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle9 = new System.Windows.Forms.DataGridViewCellStyle();
+        System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle6 = new System.Windows.Forms.DataGridViewCellStyle();
+        System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle7 = new System.Windows.Forms.DataGridViewCellStyle();
+        System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle8 = new System.Windows.Forms.DataGridViewCellStyle();
+        System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle10 = new System.Windows.Forms.DataGridViewCellStyle();
+        System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle11 = new System.Windows.Forms.DataGridViewCellStyle();
+        System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle12 = new System.Windows.Forms.DataGridViewCellStyle();
+        System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle13 = new System.Windows.Forms.DataGridViewCellStyle();
+        System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle14 = new System.Windows.Forms.DataGridViewCellStyle();
+        System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle15 = new System.Windows.Forms.DataGridViewCellStyle();
         System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle16 = new System.Windows.Forms.DataGridViewCellStyle();
         System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle17 = new System.Windows.Forms.DataGridViewCellStyle();
         System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle18 = new System.Windows.Forms.DataGridViewCellStyle();
-        System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle19 = new System.Windows.Forms.DataGridViewCellStyle();
-        System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle20 = new System.Windows.Forms.DataGridViewCellStyle();
-        System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle24 = new System.Windows.Forms.DataGridViewCellStyle();
-        System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle21 = new System.Windows.Forms.DataGridViewCellStyle();
-        System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle22 = new System.Windows.Forms.DataGridViewCellStyle();
-        System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle23 = new System.Windows.Forms.DataGridViewCellStyle();
-        System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle25 = new System.Windows.Forms.DataGridViewCellStyle();
-        System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle26 = new System.Windows.Forms.DataGridViewCellStyle();
-        System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle27 = new System.Windows.Forms.DataGridViewCellStyle();
-        System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle28 = new System.Windows.Forms.DataGridViewCellStyle();
-        System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle29 = new System.Windows.Forms.DataGridViewCellStyle();
-        System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle30 = new System.Windows.Forms.DataGridViewCellStyle();
         System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(PortfolioForm));
         securityDataGridView = new System.Windows.Forms.DataGridViewEx();
         securitySymbolColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
@@ -74,6 +77,11 @@ partial class PortfolioForm
         dividendTimestampColumn = new System.Windows.Forms.CalendarColumn();
         dividendPaidColumn = new System.Windows.Forms.CalendarColumn();
         valueColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
+        splitTabPage = new System.Windows.Forms.TabPage();
+        splitDataGridView = new System.Windows.Forms.DataGridViewEx();
+        dataGridViewTextBoxColumn1 = new System.Windows.Forms.DataGridViewTextBoxColumn();
+        splitTimestampColumn = new System.Windows.Forms.CalendarColumn();
+        factorColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
         statusStrip1 = new System.Windows.Forms.StatusStrip();
         toolStripDropDownButton2 = new System.Windows.Forms.ToolStripDropDownButton();
         newToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -84,13 +92,6 @@ partial class PortfolioForm
         recentPathsToolStripSeparator = new System.Windows.Forms.ToolStripSeparator();
         recentPathsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
         toolStripDropDownButton1 = new System.Windows.Forms.ToolStripDropDownButton();
-        addToolStripMenuItem1 = new System.Windows.Forms.ToolStripMenuItem();
-        toolStripSeparator4 = new System.Windows.Forms.ToolStripSeparator();
-        editToolStripMenuItem1 = new System.Windows.Forms.ToolStripMenuItem();
-        renameToolStripMenuItem1 = new System.Windows.Forms.ToolStripMenuItem();
-        removeToolStripMenuItem1 = new System.Windows.Forms.ToolStripMenuItem();
-        duplicateToolStripMenuItem1 = new System.Windows.Forms.ToolStripMenuItem();
-        toolStripSeparator5 = new System.Windows.Forms.ToolStripSeparator();
         refreshPricesToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
         refreshDividendsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
         toolStrip1 = new System.Windows.Forms.ToolStrip();
@@ -99,18 +100,10 @@ partial class PortfolioForm
         saveToolStripButton = new System.Windows.Forms.ToolStripButton();
         saveAsToolStripButton = new System.Windows.Forms.ToolStripButton();
         toolStripSeparator6 = new System.Windows.Forms.ToolStripSeparator();
-        addToolStripButton = new System.Windows.Forms.ToolStripButton();
-        toolStripSeparator7 = new System.Windows.Forms.ToolStripSeparator();
-        toolStripButton2 = new System.Windows.Forms.ToolStripButton();
-        toolStripButton3 = new System.Windows.Forms.ToolStripButton();
-        toolStripButton4 = new System.Windows.Forms.ToolStripButton();
-        toolStripButton5 = new System.Windows.Forms.ToolStripButton();
-        toolStripSeparator8 = new System.Windows.Forms.ToolStripSeparator();
-        toolStripButton6 = new System.Windows.Forms.ToolStripButton();
-        toolStripButton7 = new System.Windows.Forms.ToolStripButton();
-        toolStripSeparator1 = new System.Windows.Forms.ToolStripSeparator();
         nameToolStripTextBox = new System.Windows.Forms.ToolStripTextBox();
         _openFileDialog = new System.Windows.Forms.OpenFileDialog();
+        dashboardTabPage = new System.Windows.Forms.TabPage();
+        _webView = new Liber.Forms.Reports.ReportWebView();
         ((System.ComponentModel.ISupportInitialize)securityDataGridView).BeginInit();
         _tabControl.SuspendLayout();
         securityTabPage.SuspendLayout();
@@ -120,36 +113,40 @@ partial class PortfolioForm
         ((System.ComponentModel.ISupportInitialize)priceDataGridView).BeginInit();
         dividendTabPage.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)dividendDataGridView).BeginInit();
+        splitTabPage.SuspendLayout();
+        ((System.ComponentModel.ISupportInitialize)splitDataGridView).BeginInit();
         statusStrip1.SuspendLayout();
         toolStrip1.SuspendLayout();
+        dashboardTabPage.SuspendLayout();
+        ((System.ComponentModel.ISupportInitialize)_webView).BeginInit();
         SuspendLayout();
         // 
         // securityDataGridView
         // 
         securityDataGridView.AllowUserToOrderColumns = true;
-        dataGridViewCellStyle16.BackColor = System.Drawing.Color.FromArgb(242, 242, 242);
-        dataGridViewCellStyle16.SelectionBackColor = System.Drawing.Color.FromArgb(224, 220, 228);
-        dataGridViewCellStyle16.SelectionForeColor = System.Drawing.Color.Black;
-        securityDataGridView.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle16;
+        dataGridViewCellStyle1.BackColor = System.Drawing.Color.FromArgb(242, 242, 242);
+        dataGridViewCellStyle1.SelectionBackColor = System.Drawing.Color.FromArgb(224, 220, 228);
+        dataGridViewCellStyle1.SelectionForeColor = System.Drawing.Color.Black;
+        securityDataGridView.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle1;
         securityDataGridView.BackgroundColor = System.Drawing.Color.FromArgb(248, 249, 250);
-        dataGridViewCellStyle17.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-        dataGridViewCellStyle17.BackColor = System.Drawing.SystemColors.Control;
-        dataGridViewCellStyle17.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-        dataGridViewCellStyle17.ForeColor = System.Drawing.SystemColors.WindowText;
-        dataGridViewCellStyle17.SelectionBackColor = System.Drawing.SystemColors.Highlight;
-        dataGridViewCellStyle17.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
-        dataGridViewCellStyle17.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-        securityDataGridView.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle17;
+        dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+        dataGridViewCellStyle2.BackColor = System.Drawing.SystemColors.Control;
+        dataGridViewCellStyle2.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+        dataGridViewCellStyle2.ForeColor = System.Drawing.SystemColors.WindowText;
+        dataGridViewCellStyle2.SelectionBackColor = System.Drawing.SystemColors.Highlight;
+        dataGridViewCellStyle2.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
+        dataGridViewCellStyle2.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+        securityDataGridView.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle2;
         securityDataGridView.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
         securityDataGridView.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] { securitySymbolColumn, nameColumn, colorColumn });
-        dataGridViewCellStyle18.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-        dataGridViewCellStyle18.BackColor = System.Drawing.SystemColors.Window;
-        dataGridViewCellStyle18.Font = new System.Drawing.Font("Segoe UI", 9F);
-        dataGridViewCellStyle18.ForeColor = System.Drawing.SystemColors.ControlText;
-        dataGridViewCellStyle18.SelectionBackColor = System.Drawing.Color.FromArgb(224, 220, 228);
-        dataGridViewCellStyle18.SelectionForeColor = System.Drawing.Color.Black;
-        dataGridViewCellStyle18.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
-        securityDataGridView.DefaultCellStyle = dataGridViewCellStyle18;
+        dataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+        dataGridViewCellStyle3.BackColor = System.Drawing.SystemColors.Window;
+        dataGridViewCellStyle3.Font = new System.Drawing.Font("Segoe UI", 9F);
+        dataGridViewCellStyle3.ForeColor = System.Drawing.SystemColors.ControlText;
+        dataGridViewCellStyle3.SelectionBackColor = System.Drawing.Color.FromArgb(224, 220, 228);
+        dataGridViewCellStyle3.SelectionForeColor = System.Drawing.Color.Black;
+        dataGridViewCellStyle3.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
+        securityDataGridView.DefaultCellStyle = dataGridViewCellStyle3;
         securityDataGridView.Dock = System.Windows.Forms.DockStyle.Fill;
         securityDataGridView.GridColor = System.Drawing.Color.FromArgb(33, 37, 41);
         securityDataGridView.Location = new System.Drawing.Point(3, 3);
@@ -178,10 +175,12 @@ partial class PortfolioForm
         // _tabControl
         // 
         _tabControl.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+        _tabControl.Controls.Add(dashboardTabPage);
         _tabControl.Controls.Add(securityTabPage);
         _tabControl.Controls.Add(tradeTabPage);
         _tabControl.Controls.Add(priceTabPage);
         _tabControl.Controls.Add(dividendTabPage);
+        _tabControl.Controls.Add(splitTabPage);
         _tabControl.Location = new System.Drawing.Point(12, 28);
         _tabControl.Name = "_tabControl";
         _tabControl.SelectedIndex = 0;
@@ -213,29 +212,29 @@ partial class PortfolioForm
         // tradeDataGridView
         // 
         tradeDataGridView.AllowUserToOrderColumns = true;
-        dataGridViewCellStyle19.BackColor = System.Drawing.Color.FromArgb(242, 242, 242);
-        dataGridViewCellStyle19.SelectionBackColor = System.Drawing.Color.FromArgb(224, 220, 228);
-        dataGridViewCellStyle19.SelectionForeColor = System.Drawing.Color.Black;
-        tradeDataGridView.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle19;
+        dataGridViewCellStyle4.BackColor = System.Drawing.Color.FromArgb(242, 242, 242);
+        dataGridViewCellStyle4.SelectionBackColor = System.Drawing.Color.FromArgb(224, 220, 228);
+        dataGridViewCellStyle4.SelectionForeColor = System.Drawing.Color.Black;
+        tradeDataGridView.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle4;
         tradeDataGridView.BackgroundColor = System.Drawing.Color.FromArgb(248, 249, 250);
-        dataGridViewCellStyle20.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-        dataGridViewCellStyle20.BackColor = System.Drawing.SystemColors.Control;
-        dataGridViewCellStyle20.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-        dataGridViewCellStyle20.ForeColor = System.Drawing.SystemColors.WindowText;
-        dataGridViewCellStyle20.SelectionBackColor = System.Drawing.SystemColors.Highlight;
-        dataGridViewCellStyle20.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
-        dataGridViewCellStyle20.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-        tradeDataGridView.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle20;
+        dataGridViewCellStyle5.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+        dataGridViewCellStyle5.BackColor = System.Drawing.SystemColors.Control;
+        dataGridViewCellStyle5.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+        dataGridViewCellStyle5.ForeColor = System.Drawing.SystemColors.WindowText;
+        dataGridViewCellStyle5.SelectionBackColor = System.Drawing.SystemColors.Highlight;
+        dataGridViewCellStyle5.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
+        dataGridViewCellStyle5.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+        tradeDataGridView.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle5;
         tradeDataGridView.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
         tradeDataGridView.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] { tradeSymbolColumn, postedColumn, typeColumn, quantityColumn, costColumn, commissionColumn });
-        dataGridViewCellStyle24.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-        dataGridViewCellStyle24.BackColor = System.Drawing.SystemColors.Window;
-        dataGridViewCellStyle24.Font = new System.Drawing.Font("Segoe UI", 9F);
-        dataGridViewCellStyle24.ForeColor = System.Drawing.SystemColors.ControlText;
-        dataGridViewCellStyle24.SelectionBackColor = System.Drawing.Color.FromArgb(224, 220, 228);
-        dataGridViewCellStyle24.SelectionForeColor = System.Drawing.Color.Black;
-        dataGridViewCellStyle24.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
-        tradeDataGridView.DefaultCellStyle = dataGridViewCellStyle24;
+        dataGridViewCellStyle9.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+        dataGridViewCellStyle9.BackColor = System.Drawing.SystemColors.Window;
+        dataGridViewCellStyle9.Font = new System.Drawing.Font("Segoe UI", 9F);
+        dataGridViewCellStyle9.ForeColor = System.Drawing.SystemColors.ControlText;
+        dataGridViewCellStyle9.SelectionBackColor = System.Drawing.Color.FromArgb(224, 220, 228);
+        dataGridViewCellStyle9.SelectionForeColor = System.Drawing.Color.Black;
+        dataGridViewCellStyle9.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
+        tradeDataGridView.DefaultCellStyle = dataGridViewCellStyle9;
         tradeDataGridView.Dock = System.Windows.Forms.DockStyle.Fill;
         tradeDataGridView.GridColor = System.Drawing.Color.FromArgb(33, 37, 41);
         tradeDataGridView.Location = new System.Drawing.Point(3, 3);
@@ -264,22 +263,22 @@ partial class PortfolioForm
         // 
         // quantityColumn
         // 
-        dataGridViewCellStyle21.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight;
-        quantityColumn.DefaultCellStyle = dataGridViewCellStyle21;
+        dataGridViewCellStyle6.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight;
+        quantityColumn.DefaultCellStyle = dataGridViewCellStyle6;
         quantityColumn.HeaderText = "Quantity";
         quantityColumn.Name = "quantityColumn";
         // 
         // costColumn
         // 
-        dataGridViewCellStyle22.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight;
-        costColumn.DefaultCellStyle = dataGridViewCellStyle22;
+        dataGridViewCellStyle7.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight;
+        costColumn.DefaultCellStyle = dataGridViewCellStyle7;
         costColumn.HeaderText = "Cost";
         costColumn.Name = "costColumn";
         // 
         // commissionColumn
         // 
-        dataGridViewCellStyle23.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight;
-        commissionColumn.DefaultCellStyle = dataGridViewCellStyle23;
+        dataGridViewCellStyle8.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight;
+        commissionColumn.DefaultCellStyle = dataGridViewCellStyle8;
         commissionColumn.HeaderText = "Commission";
         commissionColumn.Name = "commissionColumn";
         // 
@@ -297,29 +296,29 @@ partial class PortfolioForm
         // priceDataGridView
         // 
         priceDataGridView.AllowUserToOrderColumns = true;
-        dataGridViewCellStyle25.BackColor = System.Drawing.Color.FromArgb(242, 242, 242);
-        dataGridViewCellStyle25.SelectionBackColor = System.Drawing.Color.FromArgb(224, 220, 228);
-        dataGridViewCellStyle25.SelectionForeColor = System.Drawing.Color.Black;
-        priceDataGridView.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle25;
+        dataGridViewCellStyle10.BackColor = System.Drawing.Color.FromArgb(242, 242, 242);
+        dataGridViewCellStyle10.SelectionBackColor = System.Drawing.Color.FromArgb(224, 220, 228);
+        dataGridViewCellStyle10.SelectionForeColor = System.Drawing.Color.Black;
+        priceDataGridView.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle10;
         priceDataGridView.BackgroundColor = System.Drawing.Color.FromArgb(248, 249, 250);
-        dataGridViewCellStyle26.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-        dataGridViewCellStyle26.BackColor = System.Drawing.SystemColors.Control;
-        dataGridViewCellStyle26.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-        dataGridViewCellStyle26.ForeColor = System.Drawing.SystemColors.WindowText;
-        dataGridViewCellStyle26.SelectionBackColor = System.Drawing.SystemColors.Highlight;
-        dataGridViewCellStyle26.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
-        dataGridViewCellStyle26.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-        priceDataGridView.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle26;
+        dataGridViewCellStyle11.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+        dataGridViewCellStyle11.BackColor = System.Drawing.SystemColors.Control;
+        dataGridViewCellStyle11.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+        dataGridViewCellStyle11.ForeColor = System.Drawing.SystemColors.WindowText;
+        dataGridViewCellStyle11.SelectionBackColor = System.Drawing.SystemColors.Highlight;
+        dataGridViewCellStyle11.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
+        dataGridViewCellStyle11.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+        priceDataGridView.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle11;
         priceDataGridView.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
         priceDataGridView.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] { priceSymbolColumn, priceTimestampColumn, closeColumn, adjustedCloseColumn });
-        dataGridViewCellStyle27.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-        dataGridViewCellStyle27.BackColor = System.Drawing.SystemColors.Window;
-        dataGridViewCellStyle27.Font = new System.Drawing.Font("Segoe UI", 9F);
-        dataGridViewCellStyle27.ForeColor = System.Drawing.SystemColors.ControlText;
-        dataGridViewCellStyle27.SelectionBackColor = System.Drawing.Color.FromArgb(224, 220, 228);
-        dataGridViewCellStyle27.SelectionForeColor = System.Drawing.Color.Black;
-        dataGridViewCellStyle27.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
-        priceDataGridView.DefaultCellStyle = dataGridViewCellStyle27;
+        dataGridViewCellStyle12.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+        dataGridViewCellStyle12.BackColor = System.Drawing.SystemColors.Window;
+        dataGridViewCellStyle12.Font = new System.Drawing.Font("Segoe UI", 9F);
+        dataGridViewCellStyle12.ForeColor = System.Drawing.SystemColors.ControlText;
+        dataGridViewCellStyle12.SelectionBackColor = System.Drawing.Color.FromArgb(224, 220, 228);
+        dataGridViewCellStyle12.SelectionForeColor = System.Drawing.Color.Black;
+        dataGridViewCellStyle12.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
+        priceDataGridView.DefaultCellStyle = dataGridViewCellStyle12;
         priceDataGridView.Dock = System.Windows.Forms.DockStyle.Fill;
         priceDataGridView.GridColor = System.Drawing.Color.FromArgb(33, 37, 41);
         priceDataGridView.Location = new System.Drawing.Point(3, 3);
@@ -364,29 +363,29 @@ partial class PortfolioForm
         // dividendDataGridView
         // 
         dividendDataGridView.AllowUserToOrderColumns = true;
-        dataGridViewCellStyle28.BackColor = System.Drawing.Color.FromArgb(242, 242, 242);
-        dataGridViewCellStyle28.SelectionBackColor = System.Drawing.Color.FromArgb(224, 220, 228);
-        dataGridViewCellStyle28.SelectionForeColor = System.Drawing.Color.Black;
-        dividendDataGridView.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle28;
+        dataGridViewCellStyle13.BackColor = System.Drawing.Color.FromArgb(242, 242, 242);
+        dataGridViewCellStyle13.SelectionBackColor = System.Drawing.Color.FromArgb(224, 220, 228);
+        dataGridViewCellStyle13.SelectionForeColor = System.Drawing.Color.Black;
+        dividendDataGridView.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle13;
         dividendDataGridView.BackgroundColor = System.Drawing.Color.FromArgb(248, 249, 250);
-        dataGridViewCellStyle29.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-        dataGridViewCellStyle29.BackColor = System.Drawing.SystemColors.Control;
-        dataGridViewCellStyle29.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-        dataGridViewCellStyle29.ForeColor = System.Drawing.SystemColors.WindowText;
-        dataGridViewCellStyle29.SelectionBackColor = System.Drawing.SystemColors.Highlight;
-        dataGridViewCellStyle29.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
-        dataGridViewCellStyle29.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-        dividendDataGridView.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle29;
+        dataGridViewCellStyle14.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+        dataGridViewCellStyle14.BackColor = System.Drawing.SystemColors.Control;
+        dataGridViewCellStyle14.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+        dataGridViewCellStyle14.ForeColor = System.Drawing.SystemColors.WindowText;
+        dataGridViewCellStyle14.SelectionBackColor = System.Drawing.SystemColors.Highlight;
+        dataGridViewCellStyle14.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
+        dataGridViewCellStyle14.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+        dividendDataGridView.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle14;
         dividendDataGridView.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
         dividendDataGridView.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] { dividendSymbolColumn, dividendTimestampColumn, dividendPaidColumn, valueColumn });
-        dataGridViewCellStyle30.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-        dataGridViewCellStyle30.BackColor = System.Drawing.SystemColors.Window;
-        dataGridViewCellStyle30.Font = new System.Drawing.Font("Segoe UI", 9F);
-        dataGridViewCellStyle30.ForeColor = System.Drawing.SystemColors.ControlText;
-        dataGridViewCellStyle30.SelectionBackColor = System.Drawing.Color.FromArgb(224, 220, 228);
-        dataGridViewCellStyle30.SelectionForeColor = System.Drawing.Color.Black;
-        dataGridViewCellStyle30.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
-        dividendDataGridView.DefaultCellStyle = dataGridViewCellStyle30;
+        dataGridViewCellStyle15.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+        dataGridViewCellStyle15.BackColor = System.Drawing.SystemColors.Window;
+        dataGridViewCellStyle15.Font = new System.Drawing.Font("Segoe UI", 9F);
+        dataGridViewCellStyle15.ForeColor = System.Drawing.SystemColors.ControlText;
+        dataGridViewCellStyle15.SelectionBackColor = System.Drawing.Color.FromArgb(224, 220, 228);
+        dataGridViewCellStyle15.SelectionForeColor = System.Drawing.Color.Black;
+        dataGridViewCellStyle15.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
+        dividendDataGridView.DefaultCellStyle = dataGridViewCellStyle15;
         dividendDataGridView.Dock = System.Windows.Forms.DockStyle.Fill;
         dividendDataGridView.GridColor = System.Drawing.Color.FromArgb(33, 37, 41);
         dividendDataGridView.Location = new System.Drawing.Point(3, 3);
@@ -416,6 +415,67 @@ partial class PortfolioForm
         // 
         valueColumn.HeaderText = "Value";
         valueColumn.Name = "valueColumn";
+        // 
+        // splitTabPage
+        // 
+        splitTabPage.Controls.Add(splitDataGridView);
+        splitTabPage.Location = new System.Drawing.Point(4, 24);
+        splitTabPage.Name = "splitTabPage";
+        splitTabPage.Padding = new System.Windows.Forms.Padding(3);
+        splitTabPage.Size = new System.Drawing.Size(548, 268);
+        splitTabPage.TabIndex = 4;
+        splitTabPage.Text = "Splits";
+        splitTabPage.UseVisualStyleBackColor = true;
+        // 
+        // splitDataGridView
+        // 
+        splitDataGridView.AllowUserToOrderColumns = true;
+        dataGridViewCellStyle16.BackColor = System.Drawing.Color.FromArgb(242, 242, 242);
+        dataGridViewCellStyle16.SelectionBackColor = System.Drawing.Color.FromArgb(224, 220, 228);
+        dataGridViewCellStyle16.SelectionForeColor = System.Drawing.Color.Black;
+        splitDataGridView.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle16;
+        splitDataGridView.BackgroundColor = System.Drawing.Color.FromArgb(248, 249, 250);
+        dataGridViewCellStyle17.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+        dataGridViewCellStyle17.BackColor = System.Drawing.SystemColors.Control;
+        dataGridViewCellStyle17.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+        dataGridViewCellStyle17.ForeColor = System.Drawing.SystemColors.WindowText;
+        dataGridViewCellStyle17.SelectionBackColor = System.Drawing.SystemColors.Highlight;
+        dataGridViewCellStyle17.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
+        dataGridViewCellStyle17.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+        splitDataGridView.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle17;
+        splitDataGridView.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+        splitDataGridView.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] { dataGridViewTextBoxColumn1, splitTimestampColumn, factorColumn });
+        dataGridViewCellStyle18.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+        dataGridViewCellStyle18.BackColor = System.Drawing.SystemColors.Window;
+        dataGridViewCellStyle18.Font = new System.Drawing.Font("Segoe UI", 9F);
+        dataGridViewCellStyle18.ForeColor = System.Drawing.SystemColors.ControlText;
+        dataGridViewCellStyle18.SelectionBackColor = System.Drawing.Color.FromArgb(224, 220, 228);
+        dataGridViewCellStyle18.SelectionForeColor = System.Drawing.Color.Black;
+        dataGridViewCellStyle18.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
+        splitDataGridView.DefaultCellStyle = dataGridViewCellStyle18;
+        splitDataGridView.Dock = System.Windows.Forms.DockStyle.Fill;
+        splitDataGridView.GridColor = System.Drawing.Color.FromArgb(33, 37, 41);
+        splitDataGridView.Location = new System.Drawing.Point(3, 3);
+        splitDataGridView.Name = "splitDataGridView";
+        splitDataGridView.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+        splitDataGridView.Size = new System.Drawing.Size(542, 262);
+        splitDataGridView.TabIndex = 3;
+        // 
+        // dataGridViewTextBoxColumn1
+        // 
+        dataGridViewTextBoxColumn1.HeaderText = "Symbol";
+        dataGridViewTextBoxColumn1.Name = "dataGridViewTextBoxColumn1";
+        // 
+        // splitTimestampColumn
+        // 
+        splitTimestampColumn.HeaderText = "Effective Date";
+        splitTimestampColumn.Name = "splitTimestampColumn";
+        splitTimestampColumn.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.Automatic;
+        // 
+        // factorColumn
+        // 
+        factorColumn.HeaderText = "Split Factor";
+        factorColumn.Name = "factorColumn";
         // 
         // statusStrip1
         // 
@@ -494,77 +554,30 @@ partial class PortfolioForm
         // toolStripDropDownButton1
         // 
         toolStripDropDownButton1.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
-        toolStripDropDownButton1.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { addToolStripMenuItem1, toolStripSeparator4, editToolStripMenuItem1, renameToolStripMenuItem1, removeToolStripMenuItem1, duplicateToolStripMenuItem1, toolStripSeparator5, refreshPricesToolStripMenuItem, refreshDividendsToolStripMenuItem });
+        toolStripDropDownButton1.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { refreshPricesToolStripMenuItem, refreshDividendsToolStripMenuItem });
         toolStripDropDownButton1.Image = (System.Drawing.Image)resources.GetObject("toolStripDropDownButton1.Image");
         toolStripDropDownButton1.ImageTransparentColor = System.Drawing.Color.Magenta;
         toolStripDropDownButton1.Name = "toolStripDropDownButton1";
         toolStripDropDownButton1.Size = new System.Drawing.Size(59, 20);
         toolStripDropDownButton1.Text = "&Refresh";
         // 
-        // addToolStripMenuItem1
-        // 
-        addToolStripMenuItem1.Image = VisualStudioImageLibrary.New;
-        addToolStripMenuItem1.Name = "addToolStripMenuItem1";
-        addToolStripMenuItem1.Size = new System.Drawing.Size(141, 22);
-        addToolStripMenuItem1.Text = "&Add";
-        // 
-        // toolStripSeparator4
-        // 
-        toolStripSeparator4.Name = "toolStripSeparator4";
-        toolStripSeparator4.Size = new System.Drawing.Size(138, 6);
-        // 
-        // editToolStripMenuItem1
-        // 
-        editToolStripMenuItem1.Image = VisualStudioImageLibrary.Edit;
-        editToolStripMenuItem1.Name = "editToolStripMenuItem1";
-        editToolStripMenuItem1.Size = new System.Drawing.Size(141, 22);
-        editToolStripMenuItem1.Text = "&Edit";
-        // 
-        // renameToolStripMenuItem1
-        // 
-        renameToolStripMenuItem1.Image = VisualStudioImageLibrary.Rename;
-        renameToolStripMenuItem1.Name = "renameToolStripMenuItem1";
-        renameToolStripMenuItem1.ShortcutKeys = System.Windows.Forms.Keys.F2;
-        renameToolStripMenuItem1.Size = new System.Drawing.Size(141, 22);
-        renameToolStripMenuItem1.Text = "Re&name";
-        // 
-        // removeToolStripMenuItem1
-        // 
-        removeToolStripMenuItem1.Image = VisualStudioImageLibrary.Remove;
-        removeToolStripMenuItem1.Name = "removeToolStripMenuItem1";
-        removeToolStripMenuItem1.ShortcutKeys = System.Windows.Forms.Keys.Delete;
-        removeToolStripMenuItem1.Size = new System.Drawing.Size(141, 22);
-        removeToolStripMenuItem1.Text = "&Remove";
-        // 
-        // duplicateToolStripMenuItem1
-        // 
-        duplicateToolStripMenuItem1.Image = VisualStudioImageLibrary.Duplicate;
-        duplicateToolStripMenuItem1.Name = "duplicateToolStripMenuItem1";
-        duplicateToolStripMenuItem1.Size = new System.Drawing.Size(141, 22);
-        duplicateToolStripMenuItem1.Text = "&Duplicate";
-        // 
-        // toolStripSeparator5
-        // 
-        toolStripSeparator5.Name = "toolStripSeparator5";
-        toolStripSeparator5.Size = new System.Drawing.Size(138, 6);
-        // 
         // refreshPricesToolStripMenuItem
         // 
         refreshPricesToolStripMenuItem.Name = "refreshPricesToolStripMenuItem";
-        refreshPricesToolStripMenuItem.Size = new System.Drawing.Size(141, 22);
+        refreshPricesToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
         refreshPricesToolStripMenuItem.Text = "&Prices";
         refreshPricesToolStripMenuItem.Click += OnPriceRefreshButtonClick;
         // 
         // refreshDividendsToolStripMenuItem
         // 
         refreshDividendsToolStripMenuItem.Name = "refreshDividendsToolStripMenuItem";
-        refreshDividendsToolStripMenuItem.Size = new System.Drawing.Size(141, 22);
+        refreshDividendsToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
         refreshDividendsToolStripMenuItem.Text = "&Dividends";
         refreshDividendsToolStripMenuItem.Click += OnDividendRefreshButtonClick;
         // 
         // toolStrip1
         // 
-        toolStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { newToolStripButton, openToolStripButton, saveToolStripButton, saveAsToolStripButton, toolStripSeparator6, addToolStripButton, toolStripSeparator7, toolStripButton2, toolStripButton3, toolStripButton4, toolStripButton5, toolStripSeparator8, toolStripButton6, toolStripButton7, toolStripSeparator1, nameToolStripTextBox });
+        toolStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { newToolStripButton, openToolStripButton, saveToolStripButton, saveAsToolStripButton, toolStripSeparator6, nameToolStripTextBox });
         toolStrip1.Location = new System.Drawing.Point(0, 0);
         toolStrip1.Name = "toolStrip1";
         toolStrip1.Size = new System.Drawing.Size(580, 25);
@@ -616,78 +629,6 @@ partial class PortfolioForm
         toolStripSeparator6.Name = "toolStripSeparator6";
         toolStripSeparator6.Size = new System.Drawing.Size(6, 25);
         // 
-        // addToolStripButton
-        // 
-        addToolStripButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
-        addToolStripButton.Image = VisualStudioImageLibrary.New;
-        addToolStripButton.ImageTransparentColor = System.Drawing.Color.Magenta;
-        addToolStripButton.Name = "addToolStripButton";
-        addToolStripButton.Size = new System.Drawing.Size(23, 22);
-        addToolStripButton.Text = "Add";
-        // 
-        // toolStripSeparator7
-        // 
-        toolStripSeparator7.Name = "toolStripSeparator7";
-        toolStripSeparator7.Size = new System.Drawing.Size(6, 25);
-        // 
-        // toolStripButton2
-        // 
-        toolStripButton2.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
-        toolStripButton2.Image = VisualStudioImageLibrary.Edit;
-        toolStripButton2.Name = "toolStripButton2";
-        toolStripButton2.Size = new System.Drawing.Size(23, 22);
-        toolStripButton2.Text = "Edit";
-        // 
-        // toolStripButton3
-        // 
-        toolStripButton3.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
-        toolStripButton3.Image = VisualStudioImageLibrary.Rename;
-        toolStripButton3.Name = "toolStripButton3";
-        toolStripButton3.Size = new System.Drawing.Size(23, 22);
-        toolStripButton3.Text = "Rename";
-        // 
-        // toolStripButton4
-        // 
-        toolStripButton4.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
-        toolStripButton4.Image = VisualStudioImageLibrary.Duplicate;
-        toolStripButton4.Name = "toolStripButton4";
-        toolStripButton4.Size = new System.Drawing.Size(23, 22);
-        toolStripButton4.Text = "Duplicate";
-        // 
-        // toolStripButton5
-        // 
-        toolStripButton5.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
-        toolStripButton5.Image = VisualStudioImageLibrary.Remove;
-        toolStripButton5.Name = "toolStripButton5";
-        toolStripButton5.Size = new System.Drawing.Size(23, 22);
-        toolStripButton5.Text = "Remove";
-        // 
-        // toolStripSeparator8
-        // 
-        toolStripSeparator8.Name = "toolStripSeparator8";
-        toolStripSeparator8.Size = new System.Drawing.Size(6, 25);
-        // 
-        // toolStripButton6
-        // 
-        toolStripButton6.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
-        toolStripButton6.Image = VisualStudioImageLibrary.MoveUp;
-        toolStripButton6.Name = "toolStripButton6";
-        toolStripButton6.Size = new System.Drawing.Size(23, 22);
-        toolStripButton6.Text = "Move Up";
-        // 
-        // toolStripButton7
-        // 
-        toolStripButton7.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
-        toolStripButton7.Image = VisualStudioImageLibrary.MoveDown;
-        toolStripButton7.Name = "toolStripButton7";
-        toolStripButton7.Size = new System.Drawing.Size(23, 22);
-        toolStripButton7.Text = "Move Down";
-        // 
-        // toolStripSeparator1
-        // 
-        toolStripSeparator1.Name = "toolStripSeparator1";
-        toolStripSeparator1.Size = new System.Drawing.Size(6, 25);
-        // 
         // nameToolStripTextBox
         // 
         nameToolStripTextBox.Name = "nameToolStripTextBox";
@@ -700,6 +641,29 @@ partial class PortfolioForm
         _openFileDialog.Filter = resources.GetString("_openFileDialog.Filter");
         _openFileDialog.RestoreDirectory = true;
         _openFileDialog.Tag = "";
+        // 
+        // dashboardTabPage
+        // 
+        dashboardTabPage.Controls.Add(_webView);
+        dashboardTabPage.Location = new System.Drawing.Point(4, 24);
+        dashboardTabPage.Name = "dashboardTabPage";
+        dashboardTabPage.Padding = new System.Windows.Forms.Padding(3);
+        dashboardTabPage.Size = new System.Drawing.Size(548, 268);
+        dashboardTabPage.TabIndex = 5;
+        dashboardTabPage.Text = "Dashboard";
+        dashboardTabPage.UseVisualStyleBackColor = true;
+        // 
+        // _webView
+        // 
+        _webView.AllowExternalDrop = true;
+        _webView.CreationProperties = null;
+        _webView.DefaultBackgroundColor = System.Drawing.Color.White;
+        _webView.Dock = System.Windows.Forms.DockStyle.Fill;
+        _webView.Location = new System.Drawing.Point(3, 3);
+        _webView.Name = "_webView";
+        _webView.Size = new System.Drawing.Size(542, 262);
+        _webView.TabIndex = 0;
+        _webView.ZoomFactor = 1D;
         // 
         // PortfolioForm
         // 
@@ -721,10 +685,14 @@ partial class PortfolioForm
         ((System.ComponentModel.ISupportInitialize)priceDataGridView).EndInit();
         dividendTabPage.ResumeLayout(false);
         ((System.ComponentModel.ISupportInitialize)dividendDataGridView).EndInit();
+        splitTabPage.ResumeLayout(false);
+        ((System.ComponentModel.ISupportInitialize)splitDataGridView).EndInit();
         statusStrip1.ResumeLayout(false);
         statusStrip1.PerformLayout();
         toolStrip1.ResumeLayout(false);
         toolStrip1.PerformLayout();
+        dashboardTabPage.ResumeLayout(false);
+        ((System.ComponentModel.ISupportInitialize)_webView).EndInit();
         ResumeLayout(false);
         PerformLayout();
     }
@@ -760,13 +728,6 @@ partial class PortfolioForm
     private System.Windows.Forms.ToolStripMenuItem saveAsToolStripMenuItem;
     private System.Windows.Forms.ToolStripSeparator recentPathsToolStripSeparator;
     private System.Windows.Forms.ToolStripDropDownButton toolStripDropDownButton1;
-    private System.Windows.Forms.ToolStripMenuItem addToolStripMenuItem1;
-    private System.Windows.Forms.ToolStripSeparator toolStripSeparator4;
-    private System.Windows.Forms.ToolStripMenuItem editToolStripMenuItem1;
-    private System.Windows.Forms.ToolStripMenuItem renameToolStripMenuItem1;
-    private System.Windows.Forms.ToolStripMenuItem removeToolStripMenuItem1;
-    private System.Windows.Forms.ToolStripMenuItem duplicateToolStripMenuItem1;
-    private System.Windows.Forms.ToolStripSeparator toolStripSeparator5;
     private System.Windows.Forms.ToolStripMenuItem refreshPricesToolStripMenuItem;
     private System.Windows.Forms.ToolStripMenuItem refreshDividendsToolStripMenuItem;
     private System.Windows.Forms.ToolStrip toolStrip1;
@@ -775,23 +736,20 @@ partial class PortfolioForm
     private System.Windows.Forms.ToolStripButton saveToolStripButton;
     private System.Windows.Forms.ToolStripButton saveAsToolStripButton;
     private System.Windows.Forms.ToolStripSeparator toolStripSeparator6;
-    private System.Windows.Forms.ToolStripSeparator toolStripSeparator7;
-    private System.Windows.Forms.ToolStripButton toolStripButton2;
-    private System.Windows.Forms.ToolStripButton toolStripButton3;
-    private System.Windows.Forms.ToolStripButton toolStripButton4;
-    private System.Windows.Forms.ToolStripButton toolStripButton5;
-    private System.Windows.Forms.ToolStripSeparator toolStripSeparator8;
-    private System.Windows.Forms.ToolStripButton toolStripButton6;
-    private System.Windows.Forms.ToolStripButton toolStripButton7;
     private System.Windows.Forms.DataGridViewTextBoxColumn tradeSymbolColumn;
     private System.Windows.Forms.CalendarColumn postedColumn;
     private System.Windows.Forms.DataGridViewComboBoxColumn typeColumn;
     private System.Windows.Forms.DataGridViewTextBoxColumn quantityColumn;
     private System.Windows.Forms.DataGridViewTextBoxColumn costColumn;
     private System.Windows.Forms.DataGridViewTextBoxColumn commissionColumn;
-    private System.Windows.Forms.ToolStripSeparator toolStripSeparator1;
     private System.Windows.Forms.ToolStripTextBox nameToolStripTextBox;
     private System.Windows.Forms.ToolStripMenuItem recentPathsToolStripMenuItem;
     private System.Windows.Forms.OpenFileDialog _openFileDialog;
-    private System.Windows.Forms.ToolStripButton addToolStripButton;
+    private System.Windows.Forms.TabPage splitTabPage;
+    private System.Windows.Forms.DataGridViewEx splitDataGridView;
+    private System.Windows.Forms.DataGridViewTextBoxColumn dataGridViewTextBoxColumn1;
+    private System.Windows.Forms.CalendarColumn splitTimestampColumn;
+    private System.Windows.Forms.DataGridViewTextBoxColumn factorColumn;
+    private System.Windows.Forms.TabPage dashboardTabPage;
+    private Reports.ReportWebView _webView;
 }

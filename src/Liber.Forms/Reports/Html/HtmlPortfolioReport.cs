@@ -21,6 +21,18 @@ public class HtmlPortfolioReport
         _portfolio = portfolio;
     }
 
+    public string Title
+    {
+        get
+        {
+            return _portfolio.DisplayName;
+        }
+        set
+        {
+            _portfolio.Name = value;
+        }
+    }
+
     public string GetPositions()
     {
         List<Position> positions = new List<Position>();
@@ -62,22 +74,7 @@ public class HtmlPortfolioReport
                 i++;
             }
 
-            PositionView item = new PositionView(position, timeSeries, labels)
-            {
-                Symbol = position.Security.Symbol,
-                Name = position.Security.Name
-            };
-
-            if (position.Security.Color.IsEmpty)
-            {
-                item.Color = Djb2Color.GetColorFromHash(Colors.BlueBell, position.Security.Symbol);
-            }
-            else
-            {
-                item.Color = position.Security.Color;
-            }
-
-            items.Add(item);
+            items.Add(new PositionView(position, timeSeries, labels));
         }
 
         return JsonSerializer.Serialize(items, SerializationOptions.HtmlJson);

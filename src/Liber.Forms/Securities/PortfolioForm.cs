@@ -5,7 +5,12 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
+using System.Drawing;
+using System.Globalization;
 using System.IO;
+using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -13,11 +18,14 @@ using Liber.AlphaVantage;
 using Liber.AlphaVantage.AlphaVantageResponses;
 using Liber.Forms.Document;
 using Liber.Forms.Properties;
+using Liber.Forms.Reports.Html;
 using Liber.Forms.Saving;
 using Liber.Sqlite;
 using Liber.Sqlite.SqliteSerializers;
 
 namespace Liber.Forms.Securities;
+
+// TODO: clean up code and replace strings with resources where appropriate
 
 internal partial class PortfolioForm : Form, IDocumentEditor<Portfolio>
 {
@@ -30,7 +38,13 @@ internal partial class PortfolioForm : Form, IDocumentEditor<Portfolio>
 
     private readonly AlphaVantageClient _client;
 
+    private HtmlPortfolioReport? _report;
     private Portfolio _portfolio;
+
+    private bool _securitiesLoaded;
+    private bool _tradesLoaded;
+    private bool _pricesLoaded;
+    private bool _dividendsLoaded;
 
     public PortfolioForm(Portfolio value, AlphaVantageClient client)
     {
@@ -45,13 +59,25 @@ internal partial class PortfolioForm : Form, IDocumentEditor<Portfolio>
         closeColumn.ValueType = typeof(decimal);
         adjustedCloseColumn.ValueType = typeof(decimal);
         valueColumn.ValueType = typeof(decimal);
+        postedColumn.ValueType = typeof(DateTime);
+        priceTimestampColumn.ValueType = typeof(DateTime);
+        dividendTimestampColumn.ValueType = typeof(DateTime);
+        dividendPaidColumn.ValueType = typeof(DateTime);
         costColumn.DefaultCellStyle.Format = DecimalExtensions.Format;
         quantityColumn.DefaultCellStyle.Format = "0.0000";
         commissionColumn.DefaultCellStyle.Format = DecimalExtensions.Format;
         closeColumn.DefaultCellStyle.Format = DecimalExtensions.Format;
         adjustedCloseColumn.DefaultCellStyle.Format = DecimalExtensions.Format;
         valueColumn.DefaultCellStyle.Format = DecimalExtensions.Format;
-        _portfolio = value;
+
+        foreach (DataGridViewEx grid in new DataGridViewEx[] { securityDataGridView, tradeDataGridView, priceDataGridView, dividendDataGridView })
+        {
+            grid.AllowUserToAddRows = true;
+            grid.AllowUserToDeleteRows = true;
+        }
+
+        SetValue(value);
+
         _client = client;
         Document = new DocumentModel<Portfolio>(this, nameof(Settings.Default.PortfolioRecentPaths), new Dictionary<string, IEnumerable<string>>()
         {
@@ -59,6 +85,8 @@ internal partial class PortfolioForm : Form, IDocumentEditor<Portfolio>
             { Resources.SqliteExtension, new string[] { "db", "sqlite", "sqlite3", "db3", "s3db", "sl3" } },
             { Resources.CsvExtension, new string[] { "csv" } }
         });
+
+        _tabControl.SelectedIndexChanged += OnTabControlSelectedIndexChanged;
 
         // TODO: custom data grid view columns for enums: replace enum columns with drop downs
     }
@@ -110,6 +138,7 @@ internal partial class PortfolioForm : Form, IDocumentEditor<Portfolio>
         }
     }
 
+    [MemberNotNull(nameof(_portfolio))]
     public void SetValue(Portfolio value)
     {
         if (_portfolio != null)
@@ -118,49 +147,609 @@ internal partial class PortfolioForm : Form, IDocumentEditor<Portfolio>
         }
 
         _portfolio = value;
-        nameToolStripTextBox.Text = _portfolio.DisplayName;
-        _portfolio.NameChanged += OnPortfolioNameChanged;
+        _report = new HtmlPortfolioReport(value);
+        nameToolStripTextBox.Text = value.DisplayName;
+        value.NameChanged += OnPortfolioNameChanged;
+
+        InitializePortfolio();
     }
 
-    private void OnLoad(object sender, EventArgs e)
+    private async void OnLoad(object sender, EventArgs e)
     {
+        await _webView.InitializeWebViewAsync();
+
+        InitializePortfolio();
+        InitializeDashboard();
+    }
+
+    private void InitializeDashboard()
+    {
+        try
+        {
+            _webView.CoreWebView2.RemoveHostObjectFromScript("report");
+        }
+        catch (COMException) { }
+
+        _webView.CoreWebView2.AddHostObjectToScript("report", _report);
+        _webView.CoreWebView2.Navigate(Path.GetFullPath(Path.Combine("pages", Path.ChangeExtension("portfolio-dashboard", "htm"))));
+    }
+
+    private void InitializePortfolio()
+    {
+        securityDataGridView.Rows.Clear();
+        tradeDataGridView.Rows.Clear();
+        priceDataGridView.Rows.Clear();
+        dividendDataGridView.Rows.Clear();
+
+        _securitiesLoaded = false;
+        _tradesLoaded = false;
+        _pricesLoaded = false;
+        _dividendsLoaded = false;
+
+        LoadVisibleGrids();
+    }
+
+    private void OnTabControlSelectedIndexChanged(object? sender, EventArgs e)
+    {
+        LoadVisibleGrids();
+    }
+
+    private static bool IsOnTab(Control control, TabPage? page)
+    {
+        for (Control? current = control; current != null; current = current.Parent)
+        {
+            if (current == page)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private void LoadVisibleGrids()
+    {
+        TabPage? page = _tabControl.SelectedTab;
+
+        if (IsOnTab(securityDataGridView, page))
+        {
+            LoadSecurities();
+        }
+
+        if (IsOnTab(tradeDataGridView, page))
+        {
+            LoadTrades();
+        }
+
+        if (IsOnTab(priceDataGridView, page))
+        {
+            LoadPrices();
+        }
+
+        if (IsOnTab(dividendDataGridView, page))
+        {
+            LoadDividends();
+        }
+    }
+
+    private static DataGridViewRow CreateRow(DataGridView grid, params object?[] values)
+    {
+        DataGridViewRow row = new DataGridViewRow();
+
+        row.CreateCells(grid, values!);
+
+        return row;
+    }
+
+    private static void FillGrid(DataGridView grid, List<DataGridViewRow> rows)
+    {
+        grid.SuspendLayout();
+
+        try
+        {
+            grid.Rows.AddRange(rows.ToArray());
+            grid.AutoResizeColumns(DataGridViewAutoSizeColumnsMode.DisplayedCells);
+        }
+        finally
+        {
+            grid.ResumeLayout();
+        }
+    }
+
+    private void LoadSecurities()
+    {
+        if (_securitiesLoaded)
+        {
+            return;
+        }
+
+        _securitiesLoaded = true;
+
+        List<DataGridViewRow> rows = new List<DataGridViewRow>();
+
         foreach (Security security in _portfolio.Securities)
         {
-            securityDataGridView.Rows.Add(
+            DataGridViewRow row = CreateRow(
+                securityDataGridView,
                 security.Symbol,
                 security.Name ?? string.Empty,
                 security.Color);
 
+            row.Tag = security.Id;
+
+            rows.Add(row);
+        }
+
+        FillGrid(securityDataGridView, rows);
+    }
+
+    private void LoadTrades()
+    {
+        if (_tradesLoaded)
+        {
+            return;
+        }
+
+        _tradesLoaded = true;
+
+        List<DataGridViewRow> rows = new List<DataGridViewRow>();
+
+        foreach (Security security in _portfolio.Securities)
+        {
             foreach (Trade trade in security.Trades)
             {
-                tradeDataGridView.Rows.Add(
+                rows.Add(CreateRow(
+                    tradeDataGridView,
                     security.Symbol,
                     trade.Posted,
                     trade.Type,
-                    trade.Cost,
                     trade.Quantity,
-                    trade.Commission);
-            }
-
-            foreach (Price price in security.Prices)
-            {
-                priceDataGridView.Rows.Add(
-                    security.Symbol,
-                    price.Timestamp, price.Close, price.AdjustedClose ?? 0);
-            }
-
-            foreach (Dividend dividend in security.Dividends)
-            {
-                dividendDataGridView.Rows.Add(
-                    security.Symbol,
-                    dividend.Timestamp, dividend.Paid, dividend.Value);
+                    trade.Cost,
+                    trade.Commission));
             }
         }
 
-        securityDataGridView.AutoResizeColumns();
-        tradeDataGridView.AutoResizeColumns();
-        priceDataGridView.AutoResizeColumns();
-        dividendDataGridView.AutoResizeColumns();
+        FillGrid(tradeDataGridView, rows);
+    }
+
+    private void LoadPrices()
+    {
+        if (_pricesLoaded)
+        {
+            return;
+        }
+
+        _pricesLoaded = true;
+
+        List<DataGridViewRow> rows = new List<DataGridViewRow>();
+
+        foreach (Security security in _portfolio.Securities)
+        {
+            foreach (Price price in security.Prices)
+            {
+                rows.Add(CreateRow(
+                    priceDataGridView,
+                    security.Symbol,
+                    price.Timestamp,
+                    price.Close,
+                    price.AdjustedClose ?? 0));
+            }
+        }
+
+        FillGrid(priceDataGridView, rows);
+    }
+
+    private void LoadDividends()
+    {
+        if (_dividendsLoaded)
+        {
+            return;
+        }
+
+        _dividendsLoaded = true;
+
+        List<DataGridViewRow> rows = new List<DataGridViewRow>();
+
+        foreach (Security security in _portfolio.Securities)
+        {
+            foreach (Dividend dividend in security.Dividends)
+            {
+                rows.Add(CreateRow(
+                    dividendDataGridView,
+                    security.Symbol,
+                    dividend.Timestamp,
+                    dividend.Paid,
+                    dividend.Value));
+            }
+        }
+
+        FillGrid(dividendDataGridView, rows);
+    }
+
+    private sealed record SecurityEntry(Guid Id, string Symbol, string? Name, Color Color);
+    private sealed record TradeEntry(string Symbol, DateTime Posted, TradeType Type, decimal Cost, decimal Quantity, decimal Commission);
+    private sealed record PriceEntry(string Symbol, DateTime Timestamp, decimal Close, decimal? AdjustedClose);
+    private sealed record DividendEntry(string Symbol, DateTime Timestamp, DateTime Paid, decimal Value);
+
+    private bool CommitChanges()
+    {
+        securityDataGridView.EndEdit();
+        tradeDataGridView.EndEdit();
+        priceDataGridView.EndEdit();
+        dividendDataGridView.EndEdit();
+
+        List<SecurityEntry>? securities = null;
+        List<TradeEntry>? trades = null;
+        List<PriceEntry>? prices = null;
+        List<DividendEntry>? dividends = null;
+
+        try
+        {
+            HashSet<string> symbols = new HashSet<string>(StringComparer.InvariantCultureIgnoreCase);
+
+            if (_securitiesLoaded)
+            {
+                securities = ReadRows(securityDataGridView, "Securities", row =>
+                {
+                    string symbol = ReadText(row, securitySymbolColumn);
+
+                    if (symbol.Length == 0)
+                    {
+                        throw new FormatException("A symbol is required.");
+                    }
+
+                    string name = ReadText(row, nameColumn);
+
+                    return new SecurityEntry(
+                        row.Tag is Guid id ? id : Guid.Empty,
+                        symbol,
+                        name.Length == 0 ? null : name,
+                        ReadColor(row, colorColumn));
+                });
+
+                foreach (SecurityEntry entry in securities)
+                {
+                    if (!symbols.Add(entry.Symbol))
+                    {
+                        throw new FormatException($"Securities: the symbol '{entry.Symbol}' appears more than once.");
+                    }
+                }
+            }
+            else
+            {
+                foreach (Security security in _portfolio.Securities)
+                {
+                    symbols.Add(security.Symbol);
+                }
+            }
+
+            string RequireSymbol(DataGridViewRow row, DataGridViewColumn column)
+            {
+                string symbol = ReadText(row, column);
+
+                if (!symbols.Contains(symbol))
+                {
+                    throw new FormatException($"There is no security '{symbol}'. Add it on the Securities tab first.");
+                }
+
+                return symbol;
+            }
+
+            if (_tradesLoaded)
+            {
+                trades = ReadRows(tradeDataGridView, "Trades", row => new TradeEntry(
+                    RequireSymbol(row, tradeSymbolColumn),
+                    ReadDate(row, postedColumn),
+                    ReadEnum<TradeType>(row, typeColumn),
+                    ReadDecimal(row, costColumn),
+                    ReadDecimal(row, quantityColumn),
+                    ReadDecimal(row, commissionColumn)));
+            }
+
+            if (_pricesLoaded)
+            {
+                prices = ReadRows(priceDataGridView, "Prices", row =>
+                {
+                    decimal adjustedClose = ReadDecimal(row, adjustedCloseColumn);
+
+                    return new PriceEntry(
+                        RequireSymbol(row, priceSymbolColumn),
+                        ReadDate(row, priceTimestampColumn),
+                        ReadDecimal(row, closeColumn),
+                        adjustedClose == 0 ? null : adjustedClose);
+                });
+            }
+
+            if (_dividendsLoaded)
+            {
+                dividends = ReadRows(dividendDataGridView, "Dividends", row => new DividendEntry(
+                    RequireSymbol(row, dividendSymbolColumn),
+                    ReadDate(row, dividendTimestampColumn),
+                    ReadDate(row, dividendPaidColumn),
+                    ReadDecimal(row, valueColumn)));
+            }
+        }
+        catch (FormatException ex)
+        {
+            MessageBox.Show(ex.Message, Resources.ExceptionCaption, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+
+            return false;
+        }
+
+        if (securities == null && trades == null && prices == null && dividends == null)
+        {
+            return true;
+        }
+
+        try
+        {
+            Apply(securities, trades, prices, dividends);
+        }
+        catch (InvalidOperationException ex)
+        {
+            MessageBox.Show(ex.Message, Resources.ExceptionCaption, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+
+            return false;
+        }
+
+        InitializeDashboard();
+
+        return true;
+    }
+
+    private void Apply(
+        List<SecurityEntry>? securities,
+        List<TradeEntry>? trades,
+        List<PriceEntry>? prices,
+        List<DividendEntry>? dividends)
+    {
+        if (trades != null)
+        {
+            foreach (Trade trade in _portfolio.Trades.ToList())
+            {
+                _portfolio.RemoveTrade(trade.Id);
+            }
+        }
+
+        if (securities != null)
+        {
+            HashSet<Guid> kept = securities
+                .Where(x => x.Id != Guid.Empty)
+                .Select(x => x.Id)
+                .ToHashSet();
+
+            foreach (Security security in _portfolio.Securities.ToList())
+            {
+                if (kept.Contains(security.Id))
+                {
+                    continue;
+                }
+
+                foreach (Trade trade in _portfolio.Trades.Where(x => x.SecurityId == security.Id).ToList())
+                {
+                    _portfolio.RemoveTrade(trade.Id);
+                }
+
+                _portfolio.RemoveSecurity(security.Id);
+            }
+
+            List<SecurityEntry> renamed = securities
+                .Where(x => x.Id != Guid.Empty && _portfolio.GetSecurity(x.Id).Symbol != x.Symbol)
+                .ToList();
+
+            foreach (SecurityEntry entry in renamed)
+            {
+                _portfolio.UpdateSecurity(entry.Id, "~" + entry.Id.ToString("N"));
+            }
+
+            foreach (SecurityEntry entry in renamed)
+            {
+                _portfolio.UpdateSecurity(entry.Id, entry.Symbol);
+            }
+
+            foreach (SecurityEntry entry in securities)
+            {
+                if (entry.Id == Guid.Empty)
+                {
+                    _portfolio.AddSecurity(new Security(entry.Symbol)
+                    {
+                        Name = entry.Name,
+                        Color = entry.Color
+                    });
+                }
+                else
+                {
+                    Security security = _portfolio.GetSecurity(entry.Id);
+
+                    security.Name = entry.Name;
+                    security.Color = entry.Color;
+                }
+            }
+        }
+
+        if (prices != null || dividends != null)
+        {
+            foreach (Security security in _portfolio.Securities)
+            {
+                if (prices != null)
+                {
+                    security.Prices.Clear();
+                }
+
+                if (dividends != null)
+                {
+                    security.Dividends.Clear();
+                }
+            }
+        }
+
+        if (prices != null)
+        {
+            foreach (PriceEntry entry in prices)
+            {
+                _portfolio.TryGetSecurity(entry.Symbol, out Security? security);
+
+                security!.Prices.Add(new Price(entry.Timestamp)
+                {
+                    Close = entry.Close,
+                    AdjustedClose = entry.AdjustedClose
+                });
+            }
+        }
+
+        if (dividends != null)
+        {
+            foreach (DividendEntry entry in dividends)
+            {
+                _portfolio.TryGetSecurity(entry.Symbol, out Security? security);
+
+                security!.Dividends.Add(new Dividend(entry.Timestamp, entry.Paid)
+                {
+                    Value = entry.Value
+                });
+            }
+        }
+
+        if (trades != null)
+        {
+            foreach (TradeEntry entry in trades)
+            {
+                _portfolio.TryGetSecurity(entry.Symbol, out Security? security);
+                _portfolio.AddTrade(new Trade(Guid.Empty, security!.Id, entry.Posted, entry.Type, entry.Quantity)
+                {
+                    Cost = entry.Cost,
+                    Commission = entry.Commission
+                });
+            }
+        }
+
+        if (securities != null)
+        {
+            foreach (DataGridViewRow row in securityDataGridView.Rows)
+            {
+                if (!row.IsNewRow && _portfolio.TryGetSecurity(ReadText(row, securitySymbolColumn), out Security? security))
+                {
+                    row.Tag = security.Id;
+                }
+            }
+        }
+    }
+
+    private static List<T> ReadRows<T>(DataGridView grid, string name, Func<DataGridViewRow, T> read)
+    {
+        List<T> result = new List<T>();
+
+        foreach (DataGridViewRow row in grid.Rows)
+        {
+            if (row.IsNewRow)
+            {
+                continue;
+            }
+
+            try
+            {
+                result.Add(read(row));
+            }
+            catch (Exception ex) when (ex is FormatException or OverflowException or InvalidCastException or ArgumentException)
+            {
+                throw new FormatException($"{name}, row {row.Index + 1}: {ex.Message}");
+            }
+        }
+
+        return result;
+    }
+
+    private static string ReadText(DataGridViewRow row, DataGridViewColumn column)
+    {
+        return Convert.ToString(row.Cells[column.Index].Value, CultureInfo.CurrentCulture)?.Trim() ?? string.Empty;
+    }
+
+    private static decimal ReadDecimal(DataGridViewRow row, DataGridViewColumn column)
+    {
+        object? value = row.Cells[column.Index].Value;
+
+        if (value == null || value == DBNull.Value)
+        {
+            return 0;
+        }
+
+        if (value is decimal numeric)
+        {
+            return numeric;
+        }
+
+        if (value is string text)
+        {
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                return 0;
+            }
+
+            return decimal.Parse(
+                text,
+                NumberStyles.Number | NumberStyles.AllowCurrencySymbol,
+                CultureInfo.CurrentCulture);
+        }
+
+        return Convert.ToDecimal(value, CultureInfo.CurrentCulture);
+    }
+
+    private static DateTime ReadDate(DataGridViewRow row, DataGridViewColumn column)
+    {
+        object? value = row.Cells[column.Index].Value;
+
+        if (value is DateTime date)
+        {
+            return date;
+        }
+
+        if (value is string text && !string.IsNullOrWhiteSpace(text))
+        {
+            return DateTime.Parse(text, CultureInfo.CurrentCulture);
+        }
+
+        throw new FormatException($"'{column.HeaderText}' needs a valid date.");
+    }
+
+    private static TEnum ReadEnum<TEnum>(DataGridViewRow row, DataGridViewColumn column) where TEnum : struct, Enum
+    {
+        object? value = row.Cells[column.Index].Value;
+
+        if (value is TEnum result)
+        {
+            return result;
+        }
+
+        if (value is string text && Enum.TryParse(text, ignoreCase: true, out TEnum parsed))
+        {
+            return parsed;
+        }
+
+        throw new FormatException($"'{column.HeaderText}' needs a value from the list.");
+    }
+
+    private static Color ReadColor(DataGridViewRow row, DataGridViewColumn column)
+    {
+        object? value = row.Cells[column.Index].Value;
+
+        if (value is Color color)
+        {
+            return color;
+        }
+
+        if (value is string text && !string.IsNullOrWhiteSpace(text))
+        {
+            try
+            {
+                return ColorTranslator.FromHtml(text.Trim());
+            }
+            catch (Exception)
+            {
+                throw new FormatException("Enter a color name or a hex value such as #4A90D9.");
+            }
+        }
+
+        return Colors.BlueBell;
     }
 
     private void OnPortfolioNameChanged(object? sender, EventArgs e)
@@ -185,7 +774,7 @@ internal partial class PortfolioForm : Form, IDocumentEditor<Portfolio>
 
     private async void OnNewToolStripMenuItemClick(object sender, EventArgs e)
     {
-        if (!await Document.TryCancelAsync())
+        if (!CommitChanges() || !await Document.TryCancelAsync())
         {
             return;
         }
@@ -197,16 +786,31 @@ internal partial class PortfolioForm : Form, IDocumentEditor<Portfolio>
 
     private async void OnOpenToolStripMenuItemClick(object sender, EventArgs e)
     {
+        if (!CommitChanges())
+        {
+            return;
+        }
+
         await Document.OpenAsync();
     }
 
     private async void OnSaveToolStripMenuItemClick(object sender, EventArgs e)
     {
+        if (!CommitChanges())
+        {
+            return;
+        }
+
         await Document.SaveAsync();
     }
 
     private async void OnSaveAsToolStripMenuItemClick(object sender, EventArgs e)
     {
+        if (!CommitChanges())
+        {
+            return;
+        }
+
         await Document.SaveAsAsync();
     }
 
@@ -233,6 +837,11 @@ internal partial class PortfolioForm : Form, IDocumentEditor<Portfolio>
 
     public async Task ExportAsync(string path, Portfolio value)
     {
+        if (!CommitChanges())
+        {
+            return;
+        }
+
         SavingForm form = new SavingForm();
         SavingProgress progress = new SavingProgress(form, _portfolio);
 
@@ -287,121 +896,8 @@ internal partial class PortfolioForm : Form, IDocumentEditor<Portfolio>
         {
             MessageBox.Show(e.Exception.Message, Resources.ExceptionCaption, MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
-    }
 
-    private void CommitChanges()
-    {
-        //StringComparer stringComparer = StringComparer.InvariantCultureIgnoreCase;
-
-        //foreach (DataGridViewRow row in securityDataGridView.Rows)
-        //{
-        //    if (row.IsNewRow)
-        //    {
-        //        continue;
-        //    }
-
-        //    string symbol = (string)row.Cells[securitySymbolColumn.Index].Value!;
-
-        //    if (!trades.TryGetValue(symbol, out List<Trade>? securityTrades))
-        //    {
-        //        securityTrades = new List<Trade>();
-        //    }
-
-        //    _portfolio.AddSecurity(new Security(Guid.Empty, symbol, securityTrades, securityPrices, securityDividends)
-        //    {
-        //        Name = (string)row.Cells[nameColumn.Index].Value!,
-        //        Color = (Color)row.Cells[colorColumn.Index].Value!
-        //    });
-        //}
-
-        //foreach (DataGridViewRow row in tradeDataGridView.Rows)
-        //{
-        //    if (row.IsNewRow)
-        //    {
-        //        continue;
-        //    }
-
-        //    string symbol = (string)row.Cells[tradeSymbolColumn.Index].Value!;
-
-        //    if (!_portfolio.TryGetSecurity(symbol, out Security? security))
-        //    {
-
-        //        if (!prices.TryGetValue(symbol, out List<Price>? securityPrices))
-        //        {
-        //            securityPrices = new List<Price>();
-        //        }
-
-        //        if (!dividends.TryGetValue(symbol, out List<Dividend>? securityDividends))
-        //        {
-        //            securityDividends = new List<Dividend>();
-        //        }
-        //        security = new Security(Guid.Empty, symbol, )
-        //        {
-
-        //        };
-
-        //        _portfolio.AddSecurity();
-        //    }
-
-        //    values.Add(new Trade(
-        //        (DateTime)row.Cells[postedColumn.Index].Value!,
-        //        security.Id,
-        //        (TradeType)row.Cells[typeColumn.Index].Value!,
-        //        (decimal)row.Cells[quantityColumn.Index].Value!)
-        //    {
-        //        Cost = (decimal)row.Cells[costColumn.Index].Value!,
-        //        Commission = (decimal)row.Cells[commissionColumn.Index].Value!
-        //    });
-        //}
-
-        //Dictionary<string, List<Price>> prices = new Dictionary<string, List<Price>>(stringComparer);
-
-        //foreach (DataGridViewRow row in priceDataGridView.Rows)
-        //{
-        //    if (row.IsNewRow)
-        //    {
-        //        continue;
-        //    }
-
-        //    string symbol = (string)row.Cells[priceSymbolColumn.Index].Value!;
-
-        //    if (!prices.TryGetValue(symbol, out List<Price>? values))
-        //    {
-        //        values = new List<Price>();
-        //        prices[symbol] = values;
-        //    }
-
-        //    values.Add(new Price((DateTime)row.Cells[priceTimestampColumn.Index].Value!)
-        //    {
-        //        Close = (decimal)row.Cells[closeColumn.Index].Value!,
-        //        AdjustedClose = (decimal)row.Cells[adjustedCloseColumn.Index].Value!
-        //    });
-        //}
-
-        //Dictionary<string, List<Dividend>> dividends = new Dictionary<string, List<Dividend>>(stringComparer);
-
-        //foreach (DataGridViewRow row in dividendDataGridView.Rows)
-        //{
-        //    if (row.IsNewRow)
-        //    {
-        //        continue;
-        //    }
-
-        //    string symbol = (string)row.Cells[dividendSymbolColumn.Index].Value!;
-
-        //    if (!dividends.TryGetValue(symbol, out List<Dividend>? values))
-        //    {
-        //        values = new List<Dividend>();
-        //        dividends[symbol] = values;
-        //    }
-
-        //    values.Add(new Dividend(
-        //        (DateTime)row.Cells[dividendTimestampColumn.Index].Value!,
-        //        (DateTime)row.Cells[dividendPaidColumn.Index].Value!)
-        //    {
-        //        Value = (decimal)row.Cells[valueColumn.Index].Value!
-        //    });
-        //}
+        e.ThrowException = false;
     }
 
     private void SetRefreshButtonsEnabled(bool value)
@@ -410,13 +906,48 @@ internal partial class PortfolioForm : Form, IDocumentEditor<Portfolio>
         refreshDividendsToolStripMenuItem.Enabled = value;
     }
 
+    private List<string> GetSymbols()
+    {
+        if (!_securitiesLoaded)
+        {
+            return _portfolio.Securities.Select(x => x.Symbol).ToList();
+        }
+
+        return securityDataGridView.Rows
+            .Cast<DataGridViewRow>()
+            .Where(x => !x.IsNewRow)
+            .Select(x => ReadText(x, securitySymbolColumn))
+            .Where(x => x.Length > 0)
+            .ToList();
+    }
+
+    private static Dictionary<(string, DateTime), DataGridViewRow> IndexRows(
+        DataGridView grid,
+        DataGridViewColumn symbolColumn,
+        DataGridViewColumn dateColumn)
+    {
+        Dictionary<(string, DateTime), DataGridViewRow> result = new Dictionary<(string, DateTime), DataGridViewRow>();
+
+        foreach (DataGridViewRow row in grid.Rows)
+        {
+            if (!row.IsNewRow && row.Cells[dateColumn.Index].Value is DateTime date)
+            {
+                result[(ReadText(row, symbolColumn).ToUpperInvariant(), date.Date)] = row;
+            }
+        }
+
+        return result;
+    }
+
     private async void OnPriceRefreshButtonClick(object sender, EventArgs e)
     {
         SetRefreshButtonsEnabled(false);
+        LoadPrices();
 
+        List<string> symbols = GetSymbols();
         SavingForm form = new SavingForm()
         {
-            MaxProgress = AssumedSize * securityDataGridView.Rows.Count
+            MaxProgress = AssumedSize * symbols.Count
         };
 
         form.Show();
@@ -427,14 +958,11 @@ internal partial class PortfolioForm : Form, IDocumentEditor<Portfolio>
             {
                 form.Progress = 0;
 
-                for (int i = 0; i < securityDataGridView.Rows.Count; i++)
-                {
-                    if (securityDataGridView.Rows[i].IsNewRow)
-                    {
-                        continue;
-                    }
+                Dictionary<(string, DateTime), DataGridViewRow> existing = IndexRows(priceDataGridView, priceSymbolColumn, priceTimestampColumn);
 
-                    string symbol = (string)securityDataGridView[securitySymbolColumn.Index, i].Value!;
+                for (int i = 0; i < symbols.Count; i++)
+                {
+                    string symbol = symbols[i];
                     IReadOnlyList<AlphaVantageAdjustedTimeSeriesResponse> timeSeries = await _client.GetTimeSeriesAsync(
                         Settings.Default.AlphaVantageApiKey,
                         AlphaVantageAdjustedTimeSeries.Monthly,
@@ -446,9 +974,19 @@ internal partial class PortfolioForm : Form, IDocumentEditor<Portfolio>
 
                     foreach (AlphaVantageAdjustedTimeSeriesResponse point in timeSeries)
                     {
-                        priceDataGridView.Rows.Add(
-                            symbol,
-                            point.Timestamp, point.Close, point.AdjustedClose);
+                        var key = (symbol.ToUpperInvariant(), point.Timestamp.Date);
+
+                        if (existing.TryGetValue(key, out DataGridViewRow? row))
+                        {
+                            row.Cells[closeColumn.Index].Value = point.Close;
+                            row.Cells[adjustedCloseColumn.Index].Value = point.AdjustedClose;
+                        }
+                        else
+                        {
+                            int index = priceDataGridView.Rows.Add(symbol, point.Timestamp, point.Close, point.AdjustedClose);
+
+                            existing[key] = priceDataGridView.Rows[index];
+                        }
                     }
 
                     form.Progress += Math.Min(timeSeries.Count, AssumedSize);
@@ -458,7 +996,7 @@ internal partial class PortfolioForm : Form, IDocumentEditor<Portfolio>
 
                     await Task.Yield();
 
-                    if (i < securityDataGridView.Rows.Count - 1)
+                    if (i < symbols.Count - 1)
                     {
                         await Task.Delay(millisecondsDelay: 1000);
                     }
@@ -476,9 +1014,12 @@ internal partial class PortfolioForm : Form, IDocumentEditor<Portfolio>
     {
         SetRefreshButtonsEnabled(false);
 
+        LoadDividends();
+
+        List<string> symbols = GetSymbols();
         SavingForm form = new SavingForm()
         {
-            MaxProgress = AssumedSize * securityDataGridView.Rows.Count
+            MaxProgress = AssumedSize * symbols.Count
         };
 
         form.Show();
@@ -489,38 +1030,42 @@ internal partial class PortfolioForm : Form, IDocumentEditor<Portfolio>
             {
                 form.Progress = 0;
 
-                for (int i = 0; i < securityDataGridView.Rows.Count; i++)
-                {
-                    if (securityDataGridView.Rows[i].IsNewRow)
-                    {
-                        continue;
-                    }
+                Dictionary<(string, DateTime), DataGridViewRow> existing = IndexRows(dividendDataGridView, dividendSymbolColumn, dividendTimestampColumn);
 
-                    string symbol = (string)securityDataGridView[securitySymbolColumn.Index, i].Value!;
+                for (int i = 0; i < symbols.Count; i++)
+                {
+                    string symbol = symbols[i];
                     IReadOnlyList<AlphaVantageDividendResponse> series = await _client.GetDividendsAsync(
                         Settings.Default.AlphaVantageApiKey,
                         symbol);
 
                     foreach (AlphaVantageDividendResponse point in series)
                     {
-                        DateOnly exDividendDate = point.ExDividendDate;
-                        DateOnly paymentDate = point.PaymentDate ?? point.ExDividendDate;
+                        DateTime exDividendDate = point.ExDividendDate.ToDateTime(TimeOnly.MinValue);
+                        DateTime paymentDate = (point.PaymentDate ?? point.ExDividendDate).ToDateTime(TimeOnly.MinValue);
+                        var key = (symbol.ToUpperInvariant(), exDividendDate.Date);
 
-                        dividendDataGridView.Rows.Add(
-                            symbol,
-                            new DateTime(exDividendDate.Year, exDividendDate.Month, exDividendDate.Day),
-                            new DateTime(paymentDate.Year, paymentDate.Month, paymentDate.Day),
-                            point.Amount);
+                        if (existing.TryGetValue(key, out DataGridViewRow? row))
+                        {
+                            row.Cells[dividendPaidColumn.Index].Value = paymentDate;
+                            row.Cells[valueColumn.Index].Value = point.Amount;
+                        }
+                        else
+                        {
+                            int index = dividendDataGridView.Rows.Add(symbol, exDividendDate, paymentDate, point.Amount);
+
+                            existing[key] = dividendDataGridView.Rows[index];
+                        }
                     }
 
                     form.Progress += Math.Min(series.Count, AssumedSize);
 
                     form.Refresh();
-                    priceDataGridView.Refresh();
+                    dividendDataGridView.Refresh();
 
                     await Task.Yield();
 
-                    if (i < securityDataGridView.Rows.Count - 1)
+                    if (i < symbols.Count - 1)
                     {
                         await Task.Delay(millisecondsDelay: 1000);
                     }

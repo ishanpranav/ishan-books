@@ -3,6 +3,7 @@
 // Licensed under the MIT License.
 
 using System;
+using System.Text.Json.Serialization;
 
 namespace Liber;
 
@@ -13,7 +14,9 @@ public class Position
         Security = security;
     }
 
+    [JsonIgnore]
     public Security Security { get; }
+
     public DateTime Opened { get; set; }
     public decimal Quantity { get; set; }
     public decimal Cost { get; set; }

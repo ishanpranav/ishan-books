@@ -90,7 +90,7 @@
 	  <Content Include="favicon.ico">
 	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 	  </Content>
-	  <Content Include="pages\portfolio-dashboard.html">
+	  <Content Include="pages\portfolio-dashboard.htm">
 	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 	  </Content>
 	  <Content Include="pages\heat-account-map.html">

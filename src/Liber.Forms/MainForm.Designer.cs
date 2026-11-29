@@ -100,13 +100,6 @@ partial class MainForm
         reportsToolStripMenuItem1 = new System.Windows.Forms.ToolStripMenuItem();
         otherReportsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
         binderToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-        portfolioToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-        tradesToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-        securitiesToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-        toolStripSeparator21 = new System.Windows.Forms.ToolStripSeparator();
-        alphaVantageSettingsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-        toolStripSeparator22 = new System.Windows.Forms.ToolStripSeparator();
-        portfolioDashboardReportToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
         formToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
         closeAllToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
         formsToolStripSeparator = new System.Windows.Forms.ToolStripSeparator();
@@ -147,7 +140,7 @@ partial class MainForm
         // 
         // _menuStrip
         // 
-        _menuStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { fileToolStripMenuItem, editToolStripMenuItem1, viewToolStripMenuItem, reportsToolStripMenuItem1, portfolioToolStripMenuItem, formToolStripMenuItem, helpToolStripMenuItem1 });
+        _menuStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { fileToolStripMenuItem, editToolStripMenuItem1, viewToolStripMenuItem, reportsToolStripMenuItem1, formToolStripMenuItem, helpToolStripMenuItem1 });
         resources.ApplyResources(_menuStrip, "_menuStrip");
         _menuStrip.Name = "_menuStrip";
         // 
@@ -552,46 +545,6 @@ partial class MainForm
         resources.ApplyResources(binderToolStripMenuItem, "binderToolStripMenuItem");
         binderToolStripMenuItem.Click += OnNewBinderToolStripMenuItemClick;
         // 
-        // portfolioToolStripMenuItem
-        // 
-        portfolioToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { tradesToolStripMenuItem, securitiesToolStripMenuItem, toolStripSeparator21, alphaVantageSettingsToolStripMenuItem, toolStripSeparator22, portfolioDashboardReportToolStripMenuItem });
-        portfolioToolStripMenuItem.Name = "portfolioToolStripMenuItem";
-        resources.ApplyResources(portfolioToolStripMenuItem, "portfolioToolStripMenuItem");
-        // 
-        // tradesToolStripMenuItem
-        // 
-        tradesToolStripMenuItem.Name = "tradesToolStripMenuItem";
-        resources.ApplyResources(tradesToolStripMenuItem, "tradesToolStripMenuItem");
-        tradesToolStripMenuItem.Click += OnTradesToolStripMenuItemClick;
-        // 
-        // securitiesToolStripMenuItem
-        // 
-        securitiesToolStripMenuItem.Name = "securitiesToolStripMenuItem";
-        resources.ApplyResources(securitiesToolStripMenuItem, "securitiesToolStripMenuItem");
-        securitiesToolStripMenuItem.Click += OnSecuritiesToolStripMenuItem_Click;
-        // 
-        // toolStripSeparator21
-        // 
-        toolStripSeparator21.Name = "toolStripSeparator21";
-        resources.ApplyResources(toolStripSeparator21, "toolStripSeparator21");
-        // 
-        // alphaVantageSettingsToolStripMenuItem
-        // 
-        alphaVantageSettingsToolStripMenuItem.Name = "alphaVantageSettingsToolStripMenuItem";
-        resources.ApplyResources(alphaVantageSettingsToolStripMenuItem, "alphaVantageSettingsToolStripMenuItem");
-        alphaVantageSettingsToolStripMenuItem.Click += OnAlphaVantageToolStripMenuItemClick;
-        // 
-        // toolStripSeparator22
-        // 
-        toolStripSeparator22.Name = "toolStripSeparator22";
-        resources.ApplyResources(toolStripSeparator22, "toolStripSeparator22");
-        // 
-        // portfolioDashboardReportToolStripMenuItem
-        // 
-        portfolioDashboardReportToolStripMenuItem.Name = "portfolioDashboardReportToolStripMenuItem";
-        resources.ApplyResources(portfolioDashboardReportToolStripMenuItem, "portfolioDashboardReportToolStripMenuItem");
-        portfolioDashboardReportToolStripMenuItem.Click += OnPortfolioDashboardReportToolStripMenuItemClick;
-        // 
         // formToolStripMenuItem
         // 
         formToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { closeAllToolStripMenuItem, formsToolStripSeparator, formsToolStripMenuItem1, formsToolStripMenUtem });
@@ -934,11 +887,4 @@ partial class MainForm
     private System.Windows.Forms.ToolStripMenuItem openPortfolioToolStripMenuItem1;
     private System.Windows.Forms.ToolStripMenuItem openCustomReportToolStripMenuItem;
     private System.Windows.Forms.ToolStripMenuItem openCompanyToolStripMenuItem;
-    private System.Windows.Forms.ToolStripMenuItem portfolioToolStripMenuItem;
-    private System.Windows.Forms.ToolStripMenuItem tradesToolStripMenuItem;
-    private System.Windows.Forms.ToolStripMenuItem securitiesToolStripMenuItem;
-    private System.Windows.Forms.ToolStripSeparator toolStripSeparator21;
-    private System.Windows.Forms.ToolStripMenuItem alphaVantageSettingsToolStripMenuItem;
-    private System.Windows.Forms.ToolStripSeparator toolStripSeparator22;
-    private System.Windows.Forms.ToolStripMenuItem portfolioDashboardReportToolStripMenuItem;
 }

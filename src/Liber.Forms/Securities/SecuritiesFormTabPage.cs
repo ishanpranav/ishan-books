@@ -6,8 +6,10 @@ namespace Liber.Forms.Securities;
 
 internal enum SecuritiesFormTabPage
 {
-    Securities = 0,
-    Trades = 1,
-    Prices = 2,
-    Dividends = 3
+    Dashboard = 0,
+    Securities = 1,
+    Trades = 2,
+    Prices = 3,
+    Dividends = 4,
+    Splits = 5
 };

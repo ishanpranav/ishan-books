@@ -62,7 +62,7 @@ public class Security :
         }
     }
 
-    public IReadOnlyCollection<Price> Prices
+    public ICollection<Price> Prices
     {
         get
         {
@@ -70,7 +70,7 @@ public class Security :
         }
     }
 
-    public IReadOnlyCollection<Dividend> Dividends
+    public ICollection<Dividend> Dividends
     {
         get
         {

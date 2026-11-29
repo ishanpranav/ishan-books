@@ -135,7 +135,7 @@ public class Portfolio : ICloneable
         value.security = null;
     }
 
-    private void AddPriceReferences(Security value, IReadOnlyCollection<Price> prices)
+    private void AddPriceReferences(Security value, ICollection<Price> prices)
     {
         foreach (Price price in prices)
         {
@@ -156,7 +156,7 @@ public class Portfolio : ICloneable
         }
     }
 
-    private void AddDividendReferences(Security value, IReadOnlyCollection<Dividend> dividends)
+    private void AddDividendReferences(Security value, ICollection<Dividend> dividends)
     {
         foreach (Dividend dividend in dividends)
         {
@@ -185,16 +185,6 @@ public class Portfolio : ICloneable
     public bool TryGetSecurity(string symbol, [NotNullWhen(true)] out Security? value)
     {
         return _securitiesBySymbol.TryGetValue(symbol, out value);
-    }
-
-    public void ClearSecurities()
-    {
-        if (_securities.Count > 0)
-        {
-            _securities.Clear();
-            _securitiesBySymbol.Clear();
-            SecuritiesChanged?.Invoke(sender: this, new GuidEventArgs(Guid.Empty));
-        }
     }
 
     public void AddSecurity(Security value)
