@@ -51,6 +51,10 @@ public class CharlesSchwabTrade
     [Name("Symbol")]
     public string Symbol { get; set; } = string.Empty;
 
+    [LocalizedDisplayName(nameof(Name))]
+    [Name("Description")]
+    public string Name { get; set; }
+
     [Default(0)]
     [LocalizedDisplayName(nameof(Quantity))]
     [Name("Quantity")]
@@ -102,6 +106,14 @@ public class CharlesSchwabTrade
             Value.Commission = value;
         }
     }
+
+    [Browsable(false)]
+    [CultureInfo("en-US")]
+    [Default(0)]
+    [Name("Amount")]
+    [NumberStyles(NumberStyles.Currency)]
+    [Optional]
+    public decimal Amount { get; set; }
 
     [Browsable(false)]
     [Ignore]

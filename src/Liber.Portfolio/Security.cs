@@ -137,6 +137,44 @@ public class Security :
             .ToList();
         int i = 0;
         List<(DateTime, double)> cashFlows = new List<(DateTime, double)>();
+        (DateTime Timestamp, double Amount)? initialCashFlow = null;
+        (DateTime Timestamp, double Amount)? finalCashFlow = null;
+        double growth = 1;
+        bool hasReturn = false;
+        bool isReturnValid = true;
+        decimal startValue = 0;
+        decimal periodDividends = 0;
+        DateTime? lastTradeDate = null;
+        decimal lastTradePrice = 0;
+        decimal invested = 0;
+
+        void CloseSubPeriod(DateTime date, decimal endValue)
+        {
+            if (startValue > 0)
+            {
+                double periodReturn = (double)((endValue + periodDividends) / startValue) - 1;
+
+                growth *= 1 + periodReturn;
+                hasReturn = true;
+            }
+
+            periodDividends = 0;
+        }
+
+        void AddCashFlow(DateTime timestamp, double amount)
+        {
+            cashFlows.Add((timestamp, amount));
+
+            if (initialCashFlow == null || timestamp < initialCashFlow.Value.Timestamp)
+            {
+                initialCashFlow = (timestamp, amount);
+            }
+
+            if (finalCashFlow == null || timestamp > finalCashFlow.Value.Timestamp)
+            {
+                finalCashFlow = (timestamp, amount);
+            }
+        }
 
         void CollectDividendsThrough(DateTime date)
         {
@@ -145,10 +183,11 @@ public class Security :
                 decimal amount = list[i].Value * basisMethod.Quantity;
 
                 dividend += amount;
+                periodDividends += amount;
 
                 if (amount != 0)
                 {
-                    cashFlows.Add((list[i].Paid, (double)amount));
+                    AddCashFlow(list[i].Paid, (double)amount);
                 }
 
                 i++;
@@ -159,6 +198,7 @@ public class Security :
         {
             CollectDividendsThrough(trade.Posted);
 
+            decimal quantityBefore = basisMethod.Quantity;
             decimal costBasisBefore = basisMethod.CostBasis;
             decimal realizedGainBefore = basisMethod.RealizedGain;
 
@@ -168,7 +208,39 @@ public class Security :
 
             decimal cash = (basisMethod.RealizedGain - realizedGainBefore) - (basisMethod.CostBasis - costBasisBefore);
 
-            cashFlows.Add((trade.Posted, (double)(cash - trade.Commission)));
+            AddCashFlow(trade.Posted, (double)(cash - trade.Commission));
+
+            if (cash < 0)
+            {
+                invested -= cash;
+            }
+
+            decimal quantityChange = basisMethod.Quantity - quantityBefore;
+            decimal tradePrice = quantityChange != 0 && cash != 0
+                ? Math.Abs(cash / quantityChange)
+                : (GetPrice(trade.Posted)?.Close ?? 0);
+
+            if (startValue > 0)
+            {
+                if (tradePrice == 0)
+                {
+                    isReturnValid = false;
+                }
+                else
+                {
+                    CloseSubPeriod(trade.Posted, quantityBefore * tradePrice);
+                }
+            }
+
+            if (basisMethod.Quantity > 0 && tradePrice == 0)
+            {
+                isReturnValid = false;
+            }
+
+            startValue = basisMethod.Quantity * tradePrice;
+            periodDividends = 0;
+            lastTradeDate = trade.Posted;
+            lastTradePrice = tradePrice;
         }
 
         CollectDividendsThrough(posted);
@@ -178,11 +250,38 @@ public class Security :
             return null;
         }
 
-        decimal marketValue = basisMethod.Quantity * (price?.Close ?? 0);
+        decimal marketValue = 0;
 
-        if (marketValue != 0)
+        if (price != null)
         {
-            cashFlows.Add((posted, (double)marketValue));
+            marketValue = basisMethod.Quantity * (price.AdjustedClose ?? 0);
+
+            if (marketValue != 0)
+            {
+                AddCashFlow(posted, (double)marketValue);
+            }
+        }
+
+        // Close the final sub-period, from the last trade to the valuation date.
+        if (startValue > 0)
+        {
+            decimal finalPrice = price?.Close ?? 0;
+
+            // A price from before the last trade is staler than the trade's own price, so valuing with it
+            // would invent a return. Fall back to the last trade's price (a flat final stub).
+            if (lastTradeDate != null && (price == null || price.Timestamp.Date < lastTradeDate.Value.Date))
+            {
+                finalPrice = lastTradePrice;
+            }
+
+            if (finalPrice > 0)
+            {
+                CloseSubPeriod(posted, basisMethod.Quantity * finalPrice);
+            }
+            else
+            {
+                isReturnValid = false;
+            }
         }
 
         return new Position(this)
@@ -194,7 +293,9 @@ public class Security :
             Commission = commission,
             Dividend = dividend,
             RealizedGain = basisMethod.RealizedGain,
-            Xirr = s_xirr.TryCalculate(cashFlows, out double rate) ? rate : 0
+            Invested = invested,
+            Xirr = s_xirr.TryCalculate(cashFlows, out double xirr) ? xirr : 0,
+            Twr = isReturnValid && hasReturn ? growth - 1 : 0
         };
     }
 

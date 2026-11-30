@@ -56,5 +56,8 @@ public class Position
         }
     }
 
+    public decimal Invested { get; set; }
+
     public double Xirr { get; set; }
+    public double Twr { get; set; }
 }

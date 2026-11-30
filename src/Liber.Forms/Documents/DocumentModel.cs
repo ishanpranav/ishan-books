@@ -275,7 +275,7 @@ internal sealed class DocumentModel<T>
 
     public async Task<bool> SaveAsAsync()
     {
-        if (!TryGetSavePath(filterIndex: 1, out string? path))
+        if (!TryGetSavePath(filterIndex: 0, out string? path))
         {
             return false;
         }

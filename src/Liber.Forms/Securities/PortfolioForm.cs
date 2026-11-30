@@ -782,6 +782,9 @@ internal partial class PortfolioForm : Form, IDocumentEditor<Portfolio>
         SetValue(new Portfolio());
 
         Document.Path = null;
+
+        InitializePortfolio();
+        InitializeDashboard();
     }
 
     private async void OnOpenToolStripMenuItemClick(object sender, EventArgs e)
@@ -792,10 +795,18 @@ internal partial class PortfolioForm : Form, IDocumentEditor<Portfolio>
         }
 
         await Document.OpenAsync();
+
+        InitializePortfolio();
+        InitializeDashboard();
     }
 
     private async void OnImportYahooFinanceTradesToolStripMenuItemClick(object sender, EventArgs e)
     {
+        if (!CommitChanges())
+        {
+            return;
+        }
+
         if (!Document.TryGetOpenPath(CsvFilterIndex, out string? path))
         {
             return;
@@ -811,12 +822,18 @@ internal partial class PortfolioForm : Form, IDocumentEditor<Portfolio>
             if (form.ShowDialog() == DialogResult.OK)
             {
                 InitializePortfolio();
+                InitializeDashboard();
             }
         });
     }
 
     private async void OnImportCharlesSchwabTradesToolStripMenuItemClick(object sender, EventArgs e)
     {
+        if (!CommitChanges())
+        {
+            return;
+        }
+
         if (!Document.TryGetOpenPath(CsvFilterIndex, out string? path))
         {
             return;
@@ -832,6 +849,7 @@ internal partial class PortfolioForm : Form, IDocumentEditor<Portfolio>
             if (form.ShowDialog() == DialogResult.OK)
             {
                 InitializePortfolio();
+                InitializeDashboard();
             }
         });
     }
@@ -1006,7 +1024,10 @@ internal partial class PortfolioForm : Form, IDocumentEditor<Portfolio>
 
     private void OnDashboardToolStripMenuItemClick(object sender, EventArgs e)
     {
-        CommitChanges();
+        if (!CommitChanges())
+        {
+            InitializeDashboard();
+        }
     }
 
     private async void OnPriceRefreshButtonClick(object sender, EventArgs e)

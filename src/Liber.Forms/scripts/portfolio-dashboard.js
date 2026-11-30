@@ -18,7 +18,8 @@ const columns = [
     { key: 'unrealizedGain', label: 'Unrealized gain' },
     { key: 'totalGain', label: 'Total gain' },
     { key: 'totalReturn', label: 'Total return %' },
-    { key: 'xirr', label: 'Xirr %' },
+    { key: 'xirr', label: 'XIRR %' },
+    { key: 'twr', label: 'TWR %' },
     { key: 'trend', label: 'Trend' }
 ];
 
@@ -97,8 +98,9 @@ function calculateRows() {
             dividend: view.position.dividend || 0,
             realizedGain: view.position.realizedGain || 0,
             totalGain: view.position.totalGain || 0,
-            totalReturn: percentOf(view.position.totalGain || 0, view.position.costBasis || 0),
-            xirr: view.position.xirr || 0,
+            totalReturn: percentOf(view.position.totalGain || 0, view.position.invested || 0),
+            xirr: (view.position.xirr || 0) * 100,
+            twr: (view.position.twr || 0) * 100,
             timeSeries: timeSeries,
             labels: view.labels || [],
             trendIsUp: timeSeries.length > 1 && timeSeries[timeSeries.length - 1] - timeSeries[0] > 0,
@@ -146,6 +148,7 @@ function calculateTotals(rows) {
 
     totals.totalReturn = percentOf(totals.totalGain, totals.costBasis);
     totals.xirr = 0;
+    totals.twr = 0;
 
     return totals;
 }
@@ -194,6 +197,7 @@ function drawTableBody(rows) {
                 <td class='text-end ${textColorClass(row.totalGain)}'>${formatSigned(row.totalGain)}</td>
                 <td class='text-end ${textColorClass(row.totalReturn)}'>${formatSigned(row.totalReturn)}%</td>
                 <td class='text-end ${textColorClass(row.xirr)}'>${formatSigned(row.xirr)}%</td>
+                <td class='text-end ${textColorClass(row.twr)}'>${formatSigned(row.twr)}%</td>
                 <td>
                     <div class="portfolio-dashboard-spark">
                         <canvas id='spark-${row.symbol}' aria-hidden='true'></canvas>
@@ -218,6 +222,7 @@ function drawTableFooter(totals) {
             <td class='text-end ${textColorClass(totals.totalGain)}'>${formatSigned(totals.totalGain)}</td>
             <td class='text-end ${textColorClass(totals.totalReturn)}'>${formatSigned(totals.totalReturn)}%</td>
             <td class='text-end ${textColorClass(totals.xirr)}'>${formatSigned(totals.xirr)}%</td>
+            <td class='text-end ${textColorClass(totals.twr)}'>${formatSigned(totals.twr)}%</td>
             <td></td>
         </tr>`;
 }

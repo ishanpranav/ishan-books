@@ -22,11 +22,21 @@ internal partial class ImportCharlesSchwabTradesForm : ImportForm
             switch (trade.Type)
             {
                 case TradeType.None: continue;
+                case TradeType.Adjustment:
+                    if (trade.Amount < 0)
+                    {
+                        trade.Type = TradeType.Sale;
+                    }
+                    else
+                    {
+                        trade.Type = TradeType.Purchase;
+                    }
+                    break;
             }
 
             if (trade.Quantity == 0)
             {
-                trade.Commission -= Math.Sign((int)trade.Type) * trade.Quantity;
+                trade.Commission -= Math.Sign((int)trade.Type) * trade.Amount;
                 trade.Cost = 0;
             }
             else if (trade.Quantity < 0)
@@ -49,7 +59,10 @@ internal partial class ImportCharlesSchwabTradesForm : ImportForm
         {
             if (!_portfolio.TryGetSecurity(trade.Symbol, out Security? security))
             {
-                security = new Security(trade.Symbol);
+                security = new Security(trade.Symbol)
+                {
+                    Name = trade.Name
+                };
 
                 _portfolio.AddSecurity(security);
             }
