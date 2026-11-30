@@ -16,7 +16,7 @@ using Liber.Forms.RecentPaths;
 using Liber.Sqlite;
 using Liber.Sqlite.SqliteSerializers;
 
-namespace Liber.Forms.DocumentsFix ;
+namespace Liber.Forms.Documents ;
 
 internal sealed class DocumentModel<T>
 {
