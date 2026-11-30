@@ -5,7 +5,7 @@
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace Liber.Forms.Document;
+namespace Liber.Forms.Documents;
 
 internal interface IDocumentEditor<T>
 {

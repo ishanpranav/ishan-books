@@ -11,13 +11,13 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Liber.Forms.Accounts;
-using Liber.Forms.Document;
+using Liber.Forms.Documents;
 using Liber.Forms.Properties;
 using Liber.Forms.Saving;
 
 namespace Liber.Forms.Reports;
 
-internal partial class BinderForm : Form, IDocumentEditor<IEnumerable<IReportView>>
+internal partial class BinderForm : Form, IDocumentEditor<IEnumerable<IReport>>
 {
     private const int JsonFilterIndex = 1;
     private const int PdfFilterIndex = 2;
@@ -25,26 +25,26 @@ internal partial class BinderForm : Form, IDocumentEditor<IEnumerable<IReportVie
     private readonly ReportEngine _engine;
     private readonly ReportWebView _webView = new ReportWebView();
 
-    public BinderForm(ReportEngine engine, IEnumerable<IReportView> value)
+    public BinderForm(ReportEngine engine, IEnumerable<IReportView> views)
     {
         InitializeComponent();
         SystemFeatures.Initialize(this);
         Design.ApplyStyles(_contextMenu);
         Design.ApplyStyles(_customReportContextMenu);
         _listView.Initialize(engine);
-        _customReportListView.Initialize(engine, value);
+        _customReportListView.Initialize(engine, views);
 
         _engine = engine;
-        Document = new DocumentModel<IEnumerable<IReportView>>(this, nameof(Settings.Default.BinderRecentPaths), new Dictionary<string, IEnumerable<string>>()
+        Document = new DocumentModel<IEnumerable<IReport>>(this, nameof(Settings.Default.BinderRecentPaths), new Dictionary<string, IEnumerable<string>>()
         {
             { Resources.JsonExtension, new string[] { "json" } },
             { Resources.PdfExtension, new string[] { "pdf" } }
         });
     }
 
-    public DocumentModel<IEnumerable<IReportView>> Document { get; }
+    public DocumentModel<IEnumerable<IReport>> Document { get; }
 
-    public IEnumerable<IReportView> Value
+    public IEnumerable<IReportView> Views
     {
         get
         {
@@ -55,7 +55,15 @@ internal partial class BinderForm : Form, IDocumentEditor<IEnumerable<IReportVie
         }
     }
 
-    ToolStripMenuItem IDocumentEditor<IEnumerable<IReportView>>.RecentPathsToolStripMenuItem
+    public IEnumerable<IReport> Value
+    {
+        get
+        {
+            return Views.Select(x => x.Properties);
+        }
+    }
+
+    ToolStripMenuItem IDocumentEditor<IEnumerable<IReport>>.RecentPathsToolStripMenuItem
     {
         get
         {
@@ -63,7 +71,7 @@ internal partial class BinderForm : Form, IDocumentEditor<IEnumerable<IReportVie
         }
     }
 
-    ToolStripSeparator IDocumentEditor<IEnumerable<IReportView>>.RecentPathsToolStripSeparator
+    ToolStripSeparator IDocumentEditor<IEnumerable<IReport>>.RecentPathsToolStripSeparator
     {
         get
         {
@@ -71,7 +79,7 @@ internal partial class BinderForm : Form, IDocumentEditor<IEnumerable<IReportVie
         }
     }
 
-    string IDocumentEditor<IEnumerable<IReportView>>.DocumentName
+    string IDocumentEditor<IEnumerable<IReport>>.DocumentName
     {
         get
         {
@@ -79,7 +87,7 @@ internal partial class BinderForm : Form, IDocumentEditor<IEnumerable<IReportVie
         }
     }
 
-    public void SetValue(IEnumerable<IReportView> value)
+    public void SetValue(IEnumerable<IReport> value)
     {
         _customReportListView.BeginUpdate();
         _customReportListView.Items.Clear();
@@ -270,7 +278,7 @@ internal partial class BinderForm : Form, IDocumentEditor<IEnumerable<IReportVie
         Document.Path = null;
     }
 
-    public async Task ExportAsync(string path, IEnumerable<IReportView> reports)
+    public async Task ExportAsync(string path, IEnumerable<IReport> reports)
     {
         SavingForm form = new SavingForm();
 
@@ -336,7 +344,7 @@ internal partial class BinderForm : Form, IDocumentEditor<IEnumerable<IReportVie
 
     private void Print(string path)
     {
-        Queue<IReportView> queue = new Queue<IReportView>(Value);
+        Queue<IReportView> queue = new Queue<IReportView>(Views);
         SavingForm savingForm = new SavingForm()
         {
             MaxProgress = queue.Count

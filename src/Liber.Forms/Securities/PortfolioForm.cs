@@ -16,7 +16,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using Liber.AlphaVantage;
 using Liber.AlphaVantage.AlphaVantageResponses;
-using Liber.Forms.Document;
+using Liber.Forms.Documents;
 using Liber.Forms.Properties;
 using Liber.Forms.Reports.Html;
 using Liber.Forms.Saving;

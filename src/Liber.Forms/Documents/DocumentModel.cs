@@ -16,12 +16,10 @@ using Liber.Forms.RecentPaths;
 using Liber.Sqlite;
 using Liber.Sqlite.SqliteSerializers;
 
-namespace Liber.Forms.Document;
+namespace Liber.Forms.DocumentsFix ;
 
 internal sealed class DocumentModel<T>
 {
-    private const int DefaultFilterIndex = 2;
-
     private readonly IDocumentEditor<T> _editor;
 
     private bool _pendingClose;
@@ -255,7 +253,7 @@ internal sealed class DocumentModel<T>
 
     public async Task<bool> OpenAsync(bool force = false)
     {
-        if ((!force && await TryCancelAsync()) || !TryGetOpenPath(DefaultFilterIndex, out string? path))
+        if ((!force && await TryCancelAsync()) || !TryGetOpenPath(_openFilterOffset + 1, out string? path))
         {
             return false;
         }
@@ -277,7 +275,7 @@ internal sealed class DocumentModel<T>
 
     public async Task<bool> SaveAsAsync()
     {
-        if (!TryGetSavePath(DefaultFilterIndex, out string? path))
+        if (!TryGetSavePath(filterIndex: 1, out string? path))
         {
             return false;
         }
