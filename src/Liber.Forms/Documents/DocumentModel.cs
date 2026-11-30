@@ -16,7 +16,7 @@ using Liber.Forms.RecentPaths;
 using Liber.Sqlite;
 using Liber.Sqlite.SqliteSerializers;
 
-namespace Liber.Forms.Documents ;
+namespace Liber.Forms.Documents;
 
 internal sealed class DocumentModel<T>
 {
@@ -253,7 +253,7 @@ internal sealed class DocumentModel<T>
 
     public async Task<bool> OpenAsync(bool force = false)
     {
-        if ((!force && await TryCancelAsync()) || !TryGetOpenPath(_openFilterOffset + 1, out string? path))
+        if ((!force && await TryCancelAsync()) || !TryGetOpenPath(filterIndex: 0, out string? path))
         {
             return false;
         }
