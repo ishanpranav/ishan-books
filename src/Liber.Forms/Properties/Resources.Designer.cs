@@ -79,7 +79,7 @@ namespace Liber.Forms.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to All Supported  Files.
+        ///   Looks up a localized string similar to All Supported Files.
         /// </summary>
         internal static string AllSupportedExtensions {
             get {

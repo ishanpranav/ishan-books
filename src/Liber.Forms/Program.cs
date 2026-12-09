@@ -76,6 +76,7 @@ internal static class Program
         }
     }
 
+    // TODO: fix splash screen in front of message box
     public static async Task<bool> AbortRetryIgnoreAsync(Func<Task> action)
     {
         DialogResult result;

@@ -3,7 +3,7 @@
 // Licensed under the MIT License. 
 
 const report = window.chrome.webview.hostObjects.report;
-
+let totals = {};
 let positions = [];
 
 const columns = [
@@ -78,37 +78,30 @@ function toTimestamp(date) {
     return new Date(date).getTime();
 }
 
-function calculateRows() {
-    const rows = [];
+function createRow(view) {
+    const timeSeries = view.timeSeries || [];
 
-    for (let i = 0; i < positions.length; i++) {
-        const view = positions[i];
-        const timeSeries = view.timeSeries || []; 
-
-        rows.push({
-            symbol: view.symbol,
-            name: view.name || view.symbol,
-            price: view.position.price || 0,
-            quantity: view.position.quantity,
-            cost: view.position.cost,
-            costBasis: view.position.costBasis || 0,
-            marketValue: view.position.marketValue,
-            unrealizedGain: view.position.unrealizedGain || 0,
-            commission: view.position.commission || 0,
-            dividend: view.position.dividend || 0,
-            realizedGain: view.position.realizedGain || 0,
-            totalGain: view.position.totalGain || 0,
-            totalReturn: percentOf(view.position.totalGain || 0, view.position.invested || 0),
-            xirr: (view.position.xirr || 0) * 100,
-            twr: (view.position.twr || 0) * 100,
-            timeSeries: timeSeries,
-            labels: view.labels || [],
-            trendIsUp: timeSeries.length > 1 && timeSeries[timeSeries.length - 1] - timeSeries[0] > 0,
-            color: view.color
-        });
-    }
-
-    return rows;
+    return {
+        symbol: view.symbol,
+        name: view.name || view.symbol,
+        price: view.position.price || 0,
+        quantity: view.position.quantity || 0,
+        cost: view.position.cost || 0,
+        costBasis: view.position.costBasis || 0,
+        marketValue: view.position.marketValue,
+        unrealizedGain: view.position.unrealizedGain || 0,
+        commission: view.position.commission || 0,
+        dividend: view.position.dividend || 0,
+        realizedGain: view.position.realizedGain || 0,
+        totalGain: view.position.totalGain || 0,
+        totalReturn: (view.position.totalReturn || 0) * 100,
+        xirr: (view.position.xirr || 0) * 100,
+        twr: (view.position.twr || 0) * 100,
+        timeSeries: timeSeries,
+        labels: view.labels || [],
+        trendIsUp: timeSeries.length > 1 && timeSeries[timeSeries.length - 1] - timeSeries[0] > 0,
+        color: view.color
+    };
 }
 
 function sortRows(rows) {
@@ -123,34 +116,6 @@ function sortRows(rows) {
 
         return result * sortDirection;
     });
-}
-
-function calculateTotals(rows) {
-    const totals = {
-        marketValue: 0,
-        costBasis: 0,
-        unrealizedGain: 0,
-        commission: 0,
-        dividend: 0,
-        realizedGain: 0,
-        totalGain: 0
-    };
-
-    for (let i = 0; i < rows.length; i++) {
-        totals.marketValue += rows[i].marketValue;
-        totals.costBasis += rows[i].costBasis;
-        totals.unrealizedGain += rows[i].unrealizedGain;
-        totals.commission += rows[i].commission;
-        totals.dividend += rows[i].dividend;
-        totals.realizedGain += rows[i].realizedGain;
-        totals.totalGain += rows[i].totalGain;
-    }
-
-    totals.totalReturn = percentOf(totals.totalGain, totals.costBasis);
-    totals.xirr = 0;
-    totals.twr = 0;
-
-    return totals;
 }
 
 function drawTableHeader() {
@@ -209,7 +174,7 @@ function drawTableBody(rows) {
     document.getElementById('body').innerHTML = html;
 }
 
-function drawTableFooter(totals) {
+function drawTableFooter() {
     document.getElementById('foot').innerHTML = `
         <tr>
             <td>Total</td>
@@ -227,7 +192,7 @@ function drawTableFooter(totals) {
         </tr>`;
 }
 
-function drawSummary(rows, totals) {
+function drawSummary(rows) {
     document.getElementById('market-value').textContent = formatNumber(totals.marketValue);
 
     document.getElementById('tg').innerHTML = `
@@ -339,7 +304,7 @@ function drawTrendChart(rows) {
     });
 }
 
-function drawDonutChart(rows, totals) {
+function drawDonutChart(rows) {
     const slices = rows.filter((row) => {
         return row.marketValue > 0;
     });
@@ -456,24 +421,26 @@ function drawSparklines(rows) {
 }
 
 function drawAll() {
-    const rows = calculateRows();
+    const rows = [];
+
+    for (let i = 0; i < positions.length; i++) {
+        rows.push(createRow(positions[i]));
+    }
 
     sortRows(rows);
-
-    const totals = calculateTotals(rows);
-
     drawTableHeader();
     drawTableBody(rows);
-    drawTableFooter(totals);
+    drawTableFooter();
     drawSparklines(rows);
-    drawSummary(rows, totals);
+    drawSummary(rows);
     drawTrendChart(rows);
-    drawDonutChart(rows, totals);
+    drawDonutChart(rows);
 }
 
 async function main() {
     document.getElementById('title').innerText = await report.title;
-
+    
+    totals = createRow(JSON.parse(await report.getPosition));
     positions = JSON.parse(await report.getPositions);
 
     document.getElementById('head').addEventListener('click', (e) => {

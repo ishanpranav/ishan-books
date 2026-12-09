@@ -6,6 +6,21 @@ namespace Liber.Financial;
 
 public sealed class Xirr
 {
+    private static Xirr? s_xirr;
+
+    public static Xirr Default
+    {
+        get
+        {
+            if (s_xirr == null)
+            {
+                s_xirr = new Xirr();
+            }
+
+            return s_xirr;
+        }
+    }
+
     public double MinX { get; set; } = -20;
     public double MaxX { get; set; } = 20;
     public double ScanStep { get; set; } = 0.25;
@@ -13,7 +28,7 @@ public sealed class Xirr
     public int MaxIterations { get; set; } = 100;
 
     public bool TryCalculate(
-        IEnumerable<(DateTime Date, double Amount)> cashFlows,
+        IEnumerable<(DateTime Date, double Amount)> flows,
         out double rate,
         double guess = 0.1)
     {
@@ -24,23 +39,23 @@ public sealed class Xirr
             return false;
         }
 
-        List<(DateTime Date, double Amount)> flows = cashFlows
+        List<(DateTime Date, double Amount)> flowList = flows
             .Where(x => x.Amount != 0)
             .ToList();
 
-        if (!flows.Any(x => x.Amount > 0) || !flows.Any(x => x.Amount < 0))
+        if (!flowList.Any(x => x.Amount > 0) || !flowList.Any(x => x.Amount < 0))
         {
             return false;
         }
 
-        DateTime start = flows.Min(x => x.Date).Date;
-        double[] amounts = new double[flows.Count];
-        double[] years = new double[flows.Count];
+        DateTime start = flowList.Min(x => x.Date).Date;
+        double[] amounts = new double[flowList.Count];
+        double[] years = new double[flowList.Count];
 
-        for (int i = 0; i < flows.Count; i++)
+        for (int i = 0; i < flowList.Count; i++)
         {
-            amounts[i] = flows[i].Amount;
-            years[i] = (flows[i].Date.Date - start).Days / 365.0;
+            amounts[i] = flowList[i].Amount;
+            years[i] = (flowList[i].Date.Date - start).Days / 365.0;
         }
 
         double x0 = Math.Log(1 + guess);

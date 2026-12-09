@@ -22,6 +22,7 @@ public static class SerializationOptions
                 {
                     AllowTrailingCommas = true,
                     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingDefault,
+                    NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals,
                     PropertyNameCaseInsensitive = true,
                     PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
                     ReferenceHandler = ReferenceHandler.IgnoreCycles,

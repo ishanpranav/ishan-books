@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using Liber.BasisMethods;
+using Liber.Positions;
 
 namespace Liber.Forms.Reports.Html;
 
@@ -33,48 +34,33 @@ public class HtmlPortfolioReport
         }
     }
 
+    public string GetPosition()
+    {
+        PortfolioPosition? position = _portfolio.GetPosition(DateTime.Today, () => new FifoBasisMethod());
+
+        if (position == null || position.IsEmpty)
+        {
+            return "{}";
+        }
+
+        return JsonSerializer.Serialize(PositionView.FromSecurityPosition(new Security(), position), SerializationOptions.HtmlJson);
+    }
+
     public string GetPositions()
     {
-        List<Position> positions = new List<Position>();
         List<PositionView> items = new List<PositionView>();
         DateTime today = DateTime.Today;
-        DateTime opened = today;
 
         foreach (Security security in _portfolio.Securities)
         {
-            Position? position = security.GetPosition(today, new FifoBasisMethod());
+            Position position = security.GetPosition(today, new FifoBasisMethod());
 
-            if (position == null)
+            if (position.IsEmpty)
             {
                 continue;
             }
 
-            positions.Add(position);
-
-            if (position.Opened < opened)
-            {
-                opened = position.Opened;
-            }
-        }
-
-        foreach (Position position in positions)
-        {
-            SortedSet<Price> prices = position.Security.GetPricesAfter(opened);
-            decimal[] timeSeries;
-            DateTime[] labels;
-            int i = 0;
-
-            timeSeries = new decimal[prices.Count];
-            labels = new DateTime[prices.Count];
-
-            foreach (Price price in prices)
-            {
-                timeSeries[i] = price.AdjustedClose ?? price.Close;
-                labels[i] = price.Timestamp;
-                i++;
-            }
-
-            items.Add(new PositionView(position, timeSeries, labels));
+            items.Add(PositionView.FromSecurityPosition(security, position));
         }
 
         return JsonSerializer.Serialize(items, SerializationOptions.HtmlJson);

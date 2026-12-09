@@ -124,7 +124,7 @@
     <value>All Files</value>
   </data>
   <data name="AllSupportedExtensions" xml:space="preserve">
-    <value>All Supported  Files</value>
+    <value>All Supported Files</value>
   </data>
   <data name="ApiError" xml:space="preserve">
     <value>Offline.</value>

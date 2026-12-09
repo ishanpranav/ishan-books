@@ -8,6 +8,8 @@ using System.Diagnostics.CodeAnalysis;
 using System.Drawing;
 using System.Linq;
 using System.Text.Json.Serialization;
+using Liber.BasisMethods;
+using Liber.Positions;
 
 namespace Liber;
 
@@ -295,6 +297,40 @@ public class Portfolio : ICloneable
         RemoveSecurityReference(value);
         _trades.Remove(id);
         TradeRemoved?.Invoke(sender: this, new GuidEventArgs(id));
+    }
+
+    public PortfolioPosition? GetPosition(DateTime posted, Func<IBasisMethod> basisMethodFactory)
+    {
+        List<Simulation> simulations = _securities.Values
+            .Select(x => x.Simulate(posted, basisMethodFactory()))
+            .ToList();
+
+        double twr = Twr.Calculate(simulations, posted, out IReadOnlyDictionary<Simulation, double> componentTwrs);
+        List<Position> components = new List<Position>();
+
+        foreach (Simulation simulation in simulations)
+        {
+            simulation.AddTerminal();
+
+            SecurityPosition position = simulation.ToPosition(componentTwrs[simulation]);
+
+            if (!position.IsEmpty)
+            {
+                components.Add(position);
+            }
+        }
+
+        if (components.Count == 0)
+        {
+            return null;
+        }
+
+        List<(DateTime Date, double Amount)> flows = components
+            .SelectMany(x => x.Flows)
+            .OrderBy(x => x.Date)
+            .ToList();
+
+        return new PortfolioPosition(twr, flows, components);
     }
 
     public override string ToString()
