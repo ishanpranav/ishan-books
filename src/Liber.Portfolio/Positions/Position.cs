@@ -100,4 +100,9 @@ public abstract class Position
     }
 
     public abstract IReadOnlyList<(DateTime Date, decimal Value)> GetMarketValueSeries(IEnumerable<DateTime> dates);
+
+    public override string ToString()
+    {
+        return string.Empty;
+    }
 }

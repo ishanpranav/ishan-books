@@ -55,4 +55,9 @@ public class SecurityPosition : Position
 
         return result;
     }
+
+    public override string ToString()
+    {
+        return _security.Symbol;
+    }
 }

@@ -79,6 +79,22 @@ public class Security :
         }
     }
 
+    public DateTime? LastPriceDate
+    {
+        get
+        {
+            return prices.Max == null ? null : prices.Max.Timestamp.Date;
+        }
+    }
+
+    public DateTime? LastTradeDate
+    {
+        get
+        {
+            return trades.Max == null ? null : trades.Max.Posted.Date;
+        }
+    }
+
     public SortedSet<Trade> GetTradesBefore(DateTime posted)
     {
         Trade? min = trades.Min;
@@ -134,8 +150,21 @@ public class Security :
         return new Simulation(this, posted, basisMethod, GetTradesBefore(posted), list);
     }
 
+    private DateTime ClampPosted(DateTime posted)
+    {
+        DateTime latest = new[] { LastPriceDate, LastTradeDate }
+            .Where(x => x != null)
+            .Select(x => x!.Value)
+            .DefaultIfEmpty(posted)
+            .Max();
+
+        return posted < latest ? posted : latest;
+    }
+
     public SecurityPosition GetPosition(DateTime posted, IBasisMethod basisMethod)
     {
+        posted = ClampPosted(posted);
+
         Simulation simulation = Simulate(posted, basisMethod);
         double twr = Twr.Calculate(
             new Simulation[] { simulation },

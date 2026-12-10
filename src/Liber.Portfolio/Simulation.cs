@@ -23,6 +23,7 @@ public sealed class Simulation
     private decimal _commission;
     private decimal _dividend;
     private decimal _invested;
+    private decimal _pendingAdjustment;
 
     public Simulation(
         Security security,
@@ -96,9 +97,35 @@ public sealed class Simulation
         return sum;
     }
 
+    public decimal MakeAdjustments()
+    {
+        decimal value = _pendingAdjustment;
+
+        _pendingAdjustment = 0;
+
+        return value;
+    }
+
     public void Apply(Trade trade, out decimal before, out decimal price)
     {
         before = _basisMethod.Quantity;
+
+        if (trade.Type == TradeType.Adjustment) 
+        {
+            decimal income = -trade.Commission;
+
+            _dividend += income;
+            _pendingAdjustment += income;
+
+            if (income != 0)
+            {
+                _flows.Add((trade.Posted.Date, (double)income));
+            }
+
+            price = Security.GetPrice(trade.Posted)?.Close ?? 0;
+
+            return;
+        }
 
         decimal costBasisBefore = _basisMethod.CostBasis;
         decimal realizedGainBefore = _basisMethod.RealizedGain;

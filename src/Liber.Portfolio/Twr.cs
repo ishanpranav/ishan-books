@@ -37,6 +37,7 @@ internal static class Twr
 
             Dictionary<Simulation, decimal> preQuantities = simulations.ToDictionary(x => x, x => x.Quantity);
             Dictionary<Simulation, decimal> prices = new Dictionary<Simulation, decimal>();
+            decimal adjustments = 0;
 
             foreach ((Simulation simulation, Trade trade) in day.OrderBy(x => x.Trade.Posted))
             {
@@ -44,7 +45,13 @@ internal static class Twr
 
                 prices[simulation] = price;
 
+                decimal adjustment = simulation.MakeAdjustments();
+
+                adjustments += adjustment;
+                
                 TwrChain chain = chains[simulation];
+
+                chain.AddDividend(adjustment);
 
                 if (chain.StartValue > 0)
                 {
@@ -65,6 +72,8 @@ internal static class Twr
 
                 chain.Restart(simulation.Quantity * price);
             }
+
+            portfolio.AddDividend(adjustments);
 
             decimal endValue = 0, startValue = 0;
             bool missingBefore = false, missingAfter = false;

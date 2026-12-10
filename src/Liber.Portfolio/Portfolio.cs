@@ -301,6 +301,15 @@ public class Portfolio : ICloneable
 
     public PortfolioPosition? GetPosition(DateTime posted, Func<IBasisMethod> basisMethodFactory)
     {
+        DateTime latest = _securities.Values
+            .SelectMany(x => new[] { x.LastPriceDate, x.LastTradeDate })
+            .Where(x => x != null)
+            .Select(x => x!.Value)
+            .DefaultIfEmpty(posted)
+            .Max();
+
+        posted = posted < latest ? posted : latest;
+
         List<Simulation> simulations = _securities.Values
             .Select(x => x.Simulate(posted, basisMethodFactory()))
             .ToList();

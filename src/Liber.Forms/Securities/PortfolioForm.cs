@@ -16,10 +16,12 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using Liber.AlphaVantage;
 using Liber.AlphaVantage.AlphaVantageResponses;
+using Liber.BasisMethods;
 using Liber.Forms.Documents;
 using Liber.Forms.Properties;
 using Liber.Forms.Reports.Html;
 using Liber.Forms.Saving;
+using Liber.Positions;
 using Liber.Sqlite;
 using Liber.Sqlite.SqliteSerializers;
 
@@ -874,6 +876,36 @@ internal partial class PortfolioForm : Form, IDocumentEditor<Portfolio>
                 Symbol = _portfolio.GetSecurity(x.SecurityId).Symbol,
                 Type = x.Type
             }));
+        });
+    }
+
+    private async void OnExportFlowsToolStripMenuItem_Click(object sender, EventArgs e)
+    {
+        if (!Document.TryGetSavePath(CsvFilterIndex, out string? path))
+        {
+            return;
+        }
+
+        await Program.AbortRetryIgnoreAsync(async () =>
+        {
+            await using FileStream output = File.Create(path);
+
+            PortfolioPosition? position = _portfolio.GetPosition(DateTime.Today, () => new FifoBasisMethod());
+
+            if (position == null)
+            {
+                return;   
+            }
+            
+            await CsvSerializer.SerializeAsync(output, position.Components
+                .SelectMany(component => component.Flows.Select(flow => new FlowView()
+                {
+                    Date = flow.Date,
+                    Symbol = component.ToString(),
+                    Amount = flow.Amount,
+                }))
+                .OrderBy(x => x.Date)
+                .ThenBy(x => x.Symbol));
         });
     }
 
