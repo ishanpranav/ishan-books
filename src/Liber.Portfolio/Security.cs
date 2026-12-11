@@ -99,7 +99,7 @@ public class Security :
     {
         Trade? min = trades.Min;
 
-        if (min == null || posted < min.Posted)
+        if (min == null || posted <= min.Posted)
         {
             return new SortedSet<Trade>();
         }
