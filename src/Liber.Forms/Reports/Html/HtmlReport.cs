@@ -767,6 +767,11 @@ public class HtmlReport : IntervalView, IReport
         return JsonSerializer.Serialize(data, SerializationOptions.HtmlJson);
     }
 
+    public string GetWrapped()
+    {
+        return JsonSerializer.Serialize(new Wrapped(Company, Started, Posted, Periodicity), SerializationOptions.HtmlJson);
+    }
+
     IReportView IReport.CreateView(Company company)
     {
         HtmlReportView result = new HtmlReportView(company, Path);

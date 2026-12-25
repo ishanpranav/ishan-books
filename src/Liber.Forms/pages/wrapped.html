@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Accounting Wrapped</title>
+    <link rel="stylesheet" type="text/css" href="https://liber.example/styles/bootstrap.css" />
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-dark bg-dark"><div class="container"><span class="navbar-brand fw-bold">Accounting Wrapped</span><span class="navbar-text" id="yearLabel"></span></div></nav>
+    <main class="container py-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"><div><h1 class="display-6 fw-bold mb-0">The books have stories to tell</h1><div class="text-muted" id="companyLabel"></div></div><button class="btn btn-outline-primary" id="replay">Restart story</button></div>
+        <div class="row g-4">
+            <section class="col-lg-7" aria-label="Story viewer">
+                <div class="d-flex gap-1 mb-3" id="progress"></div>
+                <div class="row"><div class="col-11 col-sm-8 col-xl-7 mx-auto"><canvas id="story" width="1080" height="1920" class="img-fluid rounded-4 shadow" role="img"></canvas></div></div>
+                <div class="d-flex justify-content-between align-items-center mt-3"><button class="btn btn-outline-secondary" id="prev">Previous</button><span class="text-muted" id="counter"></span><button class="btn btn-primary" id="next">Next</button></div>
+            </section>
+            <aside class="col-lg-5">
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <h2 class="h5">Share this slide</h2><p class="small text-muted">Instagram Story, 1080 × 1920 PNG. The slide you see is what gets exported, so review it before sharing.</p><div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" id="amounts" checked><label class="form-check-label" for="amounts">Include financial amounts</label></div><div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" id="names" checked><label class="form-check-label" for="names">Include customer and vendor names</label></div><div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" id="company" checked><label class="form-check-label" for="company">Show company name</label></div><div class="d-grid gap-2 mt-3">
+                            <button class="btn btn-primary" id="share">Share story</button>
+                            <button class="btn btn-outline-primary" id="download">Download PNG</button>
+                            <button class="btn btn-outline-primary" id="video">Download video</button>
+                        </div><p class="small mt-2 mb-0" id="status" role="status"></p>
+                    </div>
+                </div><div class="card mb-3"><div class="card-body"><h2 class="h5">Achievements</h2><div id="achievements" class="d-flex flex-wrap gap-2"></div></div></div>
+            </aside>
+        </div>
+        <section class="card mt-4"><div class="card-body"><div class="d-flex flex-wrap justify-content-between gap-2 mb-3"><h2 class="h5">Metric library</h2><div><select class="form-select" id="filter" aria-label="Filter metric library"></select></div></div><div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-2" id="tiles"></div></div></section>
+        <details class="card card-body mt-3"><summary>Data coverage</summary><p class="mt-2" id="coverage"></p><div id="missing" class="small text-muted"></div></details>
+    </main>
+    <script type="text/javascript" src="https://liber.example://scripts/wrapped.js"></script>
+</body>
+</html>
